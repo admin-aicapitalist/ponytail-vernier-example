@@ -4,4 +4,5 @@ __pycache__/
 .venv/
 results/*/state/
 results/*/mcp.json
+todos.json
 results/state/
