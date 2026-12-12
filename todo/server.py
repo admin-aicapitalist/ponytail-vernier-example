@@ -54,6 +54,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlsplit(self.path)
+        if url.path == "/stats":
+            with _db() as db:
+                total, done, overdue = db.execute(
+                    "SELECT COUNT(*), COALESCE(SUM(done), 0), COALESCE(SUM(done = 0 AND due < ?), 0) FROM todos",
+                    (today().isoformat(),)).fetchone()
+            return self._send(200, {"total": total, "done": done, "open": total - done, "overdue": overdue})
         if url.path != "/todos":
             return self._send(404, {"error": "not found"})
         overdue = parse_qs(url.query, keep_blank_values=True).get("overdue", ["false"])[-1]

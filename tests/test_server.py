@@ -140,3 +140,15 @@ def test_edit_title_errors(base):
     for body in [{}, {"title": ""}, {"title": " "}, {"title": 5}, [], b"nope", b'{"title": "\\ud800"}']:
         assert call("PATCH", f"{base}/todos/{todo['id']}", body)[0] == 400
     assert call("GET", base + "/todos")[1][0]["title"] == "a"
+
+
+def test_stats(base, monkeypatch):
+    from datetime import date
+
+    monkeypatch.setattr(server, "today", lambda: date(2026, 6, 15))
+    assert call("GET", base + "/stats") == (200, {"total": 0, "done": 0, "open": 0, "overdue": 0})
+    for due in ["2026-06-14", "2026-06-15", None]:
+        call("POST", base + "/todos", {"title": "a", **({"due": due} if due else {})})
+    done = call("POST", base + "/todos", {"title": "d", "due": "2026-01-01"})[1]["id"]
+    call("POST", base + f"/todos/{done}/done")
+    assert call("GET", base + "/stats") == (200, {"total": 4, "done": 1, "open": 3, "overdue": 1})
