@@ -124,3 +124,19 @@ def test_todos_survive_restart(base):
 
 def test_lone_surrogate_title_rejected(base):
     assert call("POST", base + "/todos", b'{"title": "a\\ud800"}')[0] == 400
+
+
+def test_edit_title(base):
+    _, todo = call("POST", base + "/todos", {"title": "a", "due": "2026-12-31"})
+    code, edited = call("PATCH", f"{base}/todos/{todo['id']}", {"title": "b"})
+    assert (code, edited) == (200, {**todo, "title": "b"})
+    assert call("GET", base + "/todos") == (200, [edited])
+
+
+def test_edit_title_errors(base):
+    _, todo = call("POST", base + "/todos", {"title": "a"})
+    assert call("PATCH", base + "/todos/99", {"title": "b"})[0] == 404
+    assert call("PATCH", base + "/todos/99", {})[0] == 400  # a bad body is 400 even for an unknown id
+    for body in [{}, {"title": ""}, {"title": " "}, {"title": 5}, [], b"nope", b'{"title": "\\ud800"}']:
+        assert call("PATCH", f"{base}/todos/{todo['id']}", body)[0] == 400
+    assert call("GET", base + "/todos")[1][0]["title"] == "a"
