@@ -111,3 +111,4 @@ task 15. Neither changes a forecast.
 - `measure.py` and the plugin split a task's cost into parts in slightly different ways. The
   totals agree, but the write and fix parts can differ by about a cent (task 19's write turn: 0.093
   here, 0.105 in the plugin's history). The per-round tables use `measure.py`.
+- **10:15:15** v3 Sonnet test set, the four issues that waited on PR #4 (merged): #2, #3, #5, #6, run in that order (#3 and #6 build on #2's due dates), each PR merged before the next run. Forecast unchanged (plugin e6afcb4 plus a message-only and an e2e commit).
