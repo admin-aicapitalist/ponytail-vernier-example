@@ -21,7 +21,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != "/todos":
             return self._send(404, {"error": "not found"})
         with _lock:
-            self._send(200, list(TODOS.values()))
+            todos = list(TODOS.values())
+        self._send(200, todos)
 
     def do_POST(self):
         global _next_id
@@ -38,7 +39,7 @@ class Handler(BaseHTTPRequestHandler):
                 TODOS[_next_id] = todo
                 _next_id += 1
             return self._send(201, todo)
-        m = re.fullmatch(r"/todos/(\d+)/done", self.path)
+        m = re.fullmatch(r"/todos/([0-9]{1,18})/done", self.path)
         if not m:
             return self._send(404, {"error": "not found"})
         with _lock:
@@ -48,7 +49,7 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, todo) if todo else self._send(404, {"error": "not found"})
 
     def do_DELETE(self):
-        m = re.fullmatch(r"/todos/(\d+)", self.path)
+        m = re.fullmatch(r"/todos/([0-9]{1,18})", self.path)
         with _lock:
             todo = TODOS.pop(int(m[1]), None) if m else None
         self._send(204) if todo else self._send(404, {"error": "not found"})

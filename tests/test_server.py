@@ -19,7 +19,7 @@ def base():
 
 
 def call(method, url, body=None):
-    data = None if body is None else json.dumps(body).encode()
+    data = body if isinstance(body, bytes) else None if body is None else json.dumps(body).encode()
     req = urllib.request.Request(url, data=data, method=method)
     try:
         with urllib.request.urlopen(req) as r:
@@ -56,3 +56,14 @@ def test_delete(base):
 def test_unknown_id(base):
     assert call("POST", base + "/todos/99/done")[0] == 404
     assert call("DELETE", base + "/todos/99")[0] == 404
+
+
+@pytest.mark.parametrize("body", [b"not json", b""])
+def test_bad_json(base, body):
+    assert call("POST", base + "/todos", body)[0] == 400
+
+
+def test_unknown_route_and_huge_id(base):
+    assert call("GET", base + "/nope")[0] == 404
+    assert call("DELETE", f"{base}/todos/{'9' * 5000}")[0] == 404
+    assert call("POST", f"{base}/todos/{'9' * 5000}/done")[0] == 404
