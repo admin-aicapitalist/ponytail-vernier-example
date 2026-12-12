@@ -2,6 +2,7 @@
   "task": "task-10",
   "session_id": "6493dbb4-f5a3-4b85-a4fa-e326b5ac2eb7",
   "model_version": "v2",
+  "run_model": "claude-sonnet-5-5",
   "forecast": {
     "usd": {
       "low": 0.1606417,

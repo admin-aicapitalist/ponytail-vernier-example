@@ -1,0 +1,63 @@
+{
+  "task": "task-15",
+  "session_id": "0031fd77-b241-4fdb-88e5-c2d47c908373",
+  "model_version": "v3",
+  "run_model": "claude-haiku-5-5",
+  "forecast": {
+    "usd": {
+      "low": 0.005212,
+      "expected": 0.015843999999999997,
+      "high": 0.0836516
+    },
+    "rounds": {
+      "low": 1,
+      "expected": 2,
+      "high": 3.2,
+      "source": "5 finished loops on this machine"
+    },
+    "per": {
+      "write": {
+        "low": 0.002306,
+        "expected": 0.004938,
+        "high": 0.01873
+      },
+      "review": {
+        "low": 0.00157,
+        "expected": 0.003411,
+        "high": 0.013477
+      },
+      "fix": {
+        "low": 0.001336,
+        "expected": 0.002042,
+        "high": 0.006811
+      }
+    },
+    "sources": {
+      "write": "5 finished loop(s) on this machine",
+      "review": "5 finished loop(s) on this machine",
+      "fix": "5 finished loop(s) on this machine"
+    },
+    "ts": 1797066967.0,
+    "usd_per_pct": 1.72,
+    "message": "review loop (ponytail-task-to-pr) on claude-haiku-5-5: whole loop about 0% of your five-hour window (0% to 0%), USD 0.02 list price (0.01 to 0.08): write, then 2 rounds expected (1 to 3.2; 5 finished loops on this machine) of a review agent (about USD 0.00) and a fix turn (about USD 0.00)."
+  },
+  "round_messages": [],
+  "actual": {
+    "usd": 0.02492646,
+    "rounds": 1,
+    "write_usd": 0.014328140000000001,
+    "rounds_detail": [
+      {
+        "round": 1,
+        "findings": 0,
+        "review_usd": 0.00723076,
+        "fix_usd": 0.00336756,
+        "usd": 0.01059832,
+        "check": null
+      }
+    ]
+  },
+  "claude_code_total_usd": 0.024926460000000004,
+  "duration_min": 0.1,
+  "asked": []
+}
