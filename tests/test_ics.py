@@ -20,7 +20,7 @@ def test_basic_todo():
 
 def test_escape():
     lines = unfold(to_ics([{"id": 1, "title": "a,b;c\\d\ne", "done": False}]))
-    assert "SUMMARY:a\\,b\;c\\\\d\\ne" in lines
+    assert "SUMMARY:a\\,b\\;c\\\\d\\ne" in lines
 
 
 def test_fold_at_75_octets():
