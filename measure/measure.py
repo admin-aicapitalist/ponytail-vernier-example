@@ -44,7 +44,10 @@ def review_calls(main: Path) -> list[dict]:
         for blk in (d.get("message") or {}).get("content") or []:
             if not isinstance(blk, dict):
                 continue
-            if blk.get("type") == "tool_use" and blk.get("name") in ("Agent", "Task") and loops.is_review(blk.get("input") or {}):
+            if (
+                blk.get("type") == "tool_use" and blk.get("name") in ("Agent", "Task") and loops.is_review(blk.get("input") or {})
+                and ts > 0 and blk["id"] not in {c["id"] for c in calls}  # a log can hold a call twice, once with no time
+            ):
                 calls.append({"id": blk["id"], "start": ts, "prompt": str((blk.get("input") or {}).get("prompt") or "")})
             if blk.get("type") == "tool_result":
                 ends.setdefault(blk.get("tool_use_id"), ts)
@@ -99,7 +102,9 @@ def measure(task: str, table: dict) -> dict:
         })
     write = cost.get(0, {"main": 0.0, "review": 0.0, "other_agents": 0.0})
     res = {
-        "task": task, "session_id": sid, "forecast": fc and {"usd": fc["usd"], "rounds": fc["rounds"], "per": fc["per"], "ts": fc["ts"], "usd_per_pct": fc.get("usd_per_pct")},
+        "task": task, "session_id": sid, "model_version": "v1" if task == "task-1" else "v2",
+        "forecast": fc and {"usd": fc["usd"], "rounds": fc["rounds"], "per": fc["per"], "sources": fc.get("sources"), "ts": fc["ts"], "usd_per_pct": fc.get("usd_per_pct"), "message": fc.get("message")},
+        "round_messages": [e.get("message") for e in checks if e.get("message")],
         "actual": {"usd": total, "rounds": len(reviews), "write_usd": sum(write.values()), "rounds_detail": rounds},
         "claude_code_total_usd": cc.get("total_cost_usd"), "duration_min": round((cc.get("duration_ms") or 0) / 60000, 1),
         "asked": [json.loads(x) for x in (out_dir / "asked.jsonl").read_text().splitlines()] if (out_dir / "asked.jsonl").exists() else [],
@@ -117,16 +122,16 @@ def verdict(f: dict, actual: float) -> str:
 
 def summary(results: list[dict]) -> str:
     lines = ["# Forecast vs actual", "", "USD at API list price (on a plan: what the same use would cost on the API).", "",
-             "| Task | Forecast (low / expected / high) | Actual | Rounds forecast | Rounds actual | Claude Code's total | Verdict |",
-             "|---|---|---|---|---|---|---|"]
+             "| Task | Loop model | Forecast (low / expected / high) | Actual | Rounds forecast | Rounds actual | Claude Code's total | Verdict |",
+             "|---|---|---|---|---|---|---|---|"]
     for r in results:
         f, a = r["forecast"], r["actual"]
         if not f:
-            lines.append(f"| {r['task']} | no forecast logged | {a['usd']:.2f} | | {a['rounds']} | {r['claude_code_total_usd']} | |")
+            lines.append(f"| {r['task']} | {r['model_version']} | no forecast logged | {a['usd']:.2f} | | {a['rounds']} | {r['claude_code_total_usd']} | |")
             continue
         u, rd = f["usd"], f["rounds"]
         lines.append(
-            f"| {r['task']} | {u['low']:.2f} / **{u['expected']:.2f}** / {u['high']:.2f} | **{a['usd']:.2f}** | "
+            f"| {r['task']} | {r['model_version']} | {u['low']:.2f} / **{u['expected']:.2f}** / {u['high']:.2f} | **{a['usd']:.2f}** | "
             f"{rd['expected']:g} ({rd['low']:g} to {rd['high']:g}) | {a['rounds']} | {r['claude_code_total_usd'] or 0:.2f} | {verdict(f, a['usd'])} |"
         )
     for r in results:

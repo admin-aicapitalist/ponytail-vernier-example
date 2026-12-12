@@ -35,3 +35,24 @@ What was decided and when, in order. Times are UTC, Dec 12, 2026.
   run, and they run one after another in the same state, so v2 learns from each finished loop as
   it would on a real machine. The rounds stop using the flat prior once 3 loops have finished
   (task 1 plus two of these).
+- **10:00** Pricing checked against Anthropic's list (the user asked). Sonnet 5.5 is right: 2 / 10,
+  cache read 0.10, cache write 2.50, a one-hour write at twice the input price. Haiku 5.5 is
+  0.10 / 0.50 up to 100k tokens a request and 0.50 / 2.50 above, and that tier was missed in two
+  places. The plugin's spend measurement now applies tiers (plugin commit 3b0b2d9; Sonnet numbers
+  unchanged), and the API's estimate gets models.dev tiers (vernier-campaign PR #38, not deployed
+  yet). Tasks 8 to 10 ran with 3b0b2d9 loaded, which changes nothing for Sonnet.
+- **10:14** Task 10's `claude -p` output was lost: `run_task.sh` was edited while it ran. The run
+  finished (PR #14, its loop ended in the plugin's log). Its session id and log were recovered by
+  hand. Only Claude Code's own total, the cross-check, is missing for task 10.
+- **10:20** `measure.py`: a session log can hold the same `Agent` call twice, once with no
+  timestamp (seen in task 7), so review calls are now counted once each.
+- **10:25** v2 on its 4 held-out tasks (#7 to #10, Sonnet): inside the range 3 times out of 4.
+  Actual over expected: 0.24, 0.31, 0.42, 0.79. The flat prior's 5.5 rounds made the first two
+  high, and from the 4th finished loop the rounds were learned. The miss, task 9, ended at round 1,
+  while the learned low end was 2 rounds.
+- **10:30** Loop model **v3**, plugin commit bd03886, frozen before any further run. (1) The low end
+  is always one round, because any loop can end at its first review. (2) Each part's cache share is
+  learned from finished loops: the fix turns read about 97% from the cache where the estimate
+  assumed 80%. The 5 finished loops were given their per-part shapes again from their transcripts,
+  with the same code (`split_cost`). Held out for v3: Haiku on #15 and #16, then Sonnet on #2, #3,
+  #5 and #6 once PR #4 is merged.

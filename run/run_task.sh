@@ -14,7 +14,8 @@ REPO=$(gh repo view --json nameWithOwner -q .nameWithOwner)
 export VERNIER_API_KEY=${VERNIER_API_KEY:-$(cat "${VERNIER_KEY_FILE:?key file}")}
 # one state folder for the whole experiment: loops learned in task 1 count in task 2
 export VERNIER_STATE_DIR=${VERNIER_STATE_DIR:-$ROOT/results/state}
-export VERNIER_LOOP_MODEL=claude-sonnet-5-5
+MODEL=${MODEL:-sonnet}   # sonnet or haiku
+export VERNIER_LOOP_MODEL=claude-$MODEL-5-5
 # what 1% of the five-hour window costs, learned by the plugin on this machine (claude -p has no status line to learn it)
 export VERNIER_USD_PER_PCT=${VERNIER_USD_PER_PCT:-1.72}
 export E2E_ASKED="$OUT/asked.jsonl" E2E_ANSWERS='[]'   # every question the person would see: allowed, logged
@@ -27,7 +28,7 @@ The plan is approved: go ahead without waiting for a go. Pushing the branch, ope
 git -C "$ROOT" checkout -q main && git -C "$ROOT" pull -q --ff-only
 date -u +%FT%TZ > "$OUT/started"
 cd "$ROOT"
-claude -p "$PROMPT" --model sonnet --output-format json \
+claude -p "$PROMPT" --model "$MODEL" --output-format json \
   --plugin-dir "$PONYTAIL" --plugin-dir "$VERNIER" \
   --setting-sources project --strict-mcp-config --mcp-config "$OUT/mcp.json" \
   --permission-mode acceptEdits --allowedTools "Bash Read Edit Write Glob Grep Agent Skill TodoWrite" \
