@@ -17,8 +17,10 @@ def _load():
 
 
 def _save(todos):
-    with open(_path(), "w") as f:
+    tmp = _path() + ".tmp"
+    with open(tmp, "w") as f:
         json.dump(todos, f)
+    os.replace(tmp, _path())  # a crash mid-write must not empty the real file
 
 
 def main(argv=None):
