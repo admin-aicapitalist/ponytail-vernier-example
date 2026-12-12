@@ -1,5 +1,5 @@
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 
 def _escape(text):
@@ -25,7 +25,7 @@ def to_ics(todos):
     for t in todos:
         lines += ["BEGIN:VTODO", f"UID:{_escape(str(t['id']))}", f"DTSTAMP:{stamp}", f"SUMMARY:{_escape(t['title'])}"]
         if t.get("due"):
-            lines.append(f"DUE;VALUE=DATE:{str(t['due']).replace('-', '')}")
+            lines.append(f"DUE;VALUE=DATE:{date.fromisoformat(str(t['due'])).strftime('%Y%m%d')}")
         if t["done"]:
             lines.append("STATUS:COMPLETED")
         lines.append("END:VTODO")

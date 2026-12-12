@@ -1,3 +1,4 @@
+import pytest
 from todo.ics import to_ics
 
 
@@ -27,3 +28,8 @@ def test_fold_at_75_octets():
     out = to_ics([{"id": 1, "title": "é" * 100, "done": False}])
     assert all(len(l.encode()) <= 75 for l in out.split("\r\n"))
     assert "SUMMARY:" + "é" * 100 in unfold(out)
+
+
+def test_bad_due_raises():
+    with pytest.raises(ValueError):
+        to_ics([{"id": 1, "title": "x", "done": False, "due": "2026-12-24T10:00:00"}])
