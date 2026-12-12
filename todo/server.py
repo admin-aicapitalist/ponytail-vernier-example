@@ -62,6 +62,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {"error": "title required"})
             if not isinstance(title, str) or not title.strip():
                 return self._send(400, {"error": "title required"})
+            try:
+                title.encode()  # a lone surrogate (JSON "\ud800") cannot be stored
+            except UnicodeEncodeError:
+                return self._send(400, {"error": "title required"})
             due = body.get("due")
             if "due" in body:
                 try:

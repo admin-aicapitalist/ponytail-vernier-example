@@ -120,3 +120,7 @@ def test_todos_survive_restart(base):
     _, todo = call("POST", base + "/todos", {"title": "a", "due": "2026-12-31"})
     with serve() as again:
         assert call("GET", again + "/todos") == (200, [todo])
+
+
+def test_lone_surrogate_title_rejected(base):
+    assert call("POST", base + "/todos", b'{"title": "a\\ud800"}')[0] == 400
