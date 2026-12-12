@@ -33,3 +33,7 @@ def test_fold_at_75_octets():
 def test_bad_due_raises():
     with pytest.raises(ValueError):
         to_ics([{"id": 1, "title": "x", "done": False, "due": "2026-12-24T10:00:00"}])
+
+
+def test_empty_list_gives_empty_string():
+    assert to_ics([]) == ""

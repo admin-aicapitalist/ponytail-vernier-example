@@ -20,6 +20,8 @@ def _fold(line):
 
 
 def to_ics(todos):
+    if not todos:  # RFC 5545 needs at least one component in a VCALENDAR
+        return ""
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//todo//ics export//EN"]
     for t in todos:
