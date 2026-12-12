@@ -1,66 +1,113 @@
 # Experiment log
 
-What was decided and when, in order. Times are UTC, Dec 12, 2026.
+What was decided and when, in order. Dec 12, 2026, times in UTC.
 
-- **08:21** Task 1 (issue #1, the todo API), plugin 0.10.0 at commit 68485cc, loop model **v1**.
-  The forecast was logged when the prompt was submitted: USD 13.18 expected, 1.60 to 48.04, with a
-  flat prior of 1 to 10 rounds. The loop ran 4 rounds (findings 3, 1, 1, 0) and cost **USD 0.68**.
-  Claude Code's own total matched to the cent. PR #4.
-- **09:05** Two bugs, neither in the forecast. Ponytail starts its reviewers in the background, so
-  the findings and the reviewer cost have to be read from the reviewer's own log (found by the
-  `toolUseId` in its `.meta.json`). Fixed in plugin commit 3c19de0 and in `measure.py`, then
-  task 1 was measured again.
-- **09:20** v1 was way off: the actual was below the low end, 19x under the expected. Per part,
-  forecast vs actual: write 3.11 vs 0.17, review 1.01 vs about 0.08, fix 1.01 vs about 0.045. The
-  prices were right: given the real step counts, the API prices a review at 0.074 against 0.08. The
-  steps were wrong. (1) The loop command's instructions, about 6,000 characters, were counted as
-  the task, and the step model scales with task length. (2) The API's frozen step model gives a
-  general-purpose agent 15 to 18 steps where these reviewers took 3 to 5. It hardly uses a
-  machine's own median steps, and changing it would void its datasheet.
-- **09:30** Loop model **v2**, plugin commit 0df2966, frozen before any further run. It sends steps
-  and sizes per part: from this machine's finished loops (from one loop), else its general-purpose
-  runs on the model (from three), else the API's forecast from the task as written. A fix turn is
-  counted every round. Rounds still use the flat prior until 3 loops have finished.
-- **09:32** Task 1 was recorded as finished history in the experiment's state with v2's code (its
-  loop had stayed open because of bug 1). v2 is tested only on tasks it never saw: issues #2, #3,
-  #5 and #6. v1 is reported on task 1 only. v1 was not run on more tasks, because its miss was not
-  in doubt and its cause was found.
-- **09:45** Plugin commit (logging only, the forecast unchanged): the forecast and round messages are
-  written to the log, so the README can show the exact text a person would see (`claude -p` prints
-  no hook message).
-- **09:55** PR #4 waits for the person to merge it (the merge guard asks the person by number).
-  Issues #2, #3, #5 and #6 build on it, so they wait too. The held-out tasks for v2 are now four
-  parts of the todo app that build on `main` as it is: #7 (Markdown export), #8 (due dates in
-  words), #9 (sort by what to do next), #10 (a CLI on a JSON file). They were chosen before any v2
-  run, and they run one after another in the same state, so v2 learns from each finished loop as
-  it would on a real machine. The rounds stop using the flat prior once 3 loops have finished
-  (task 1 plus two of these).
-- **10:00** Pricing checked against Anthropic's list (the user asked). Sonnet 5.5 is right: 2 / 10,
-  cache read 0.10, cache write 2.50, a one-hour write at twice the input price. Haiku 5.5 is
-  0.10 / 0.50 up to 100k tokens a request and 0.50 / 2.50 above, and that tier was missed in two
-  places. The plugin's spend measurement now applies tiers (plugin commit 3b0b2d9; Sonnet numbers
-  unchanged), and the API's estimate gets models.dev tiers (vernier-campaign PR #38, not deployed
-  yet). Tasks 8 to 10 ran with 3b0b2d9 loaded, which changes nothing for Sonnet.
-- **10:14** Task 10's `claude -p` output was lost: `run_task.sh` was edited while it ran. The run
-  finished (PR #14, its loop ended in the plugin's log). Its session id and log were recovered by
-  hand. Only Claude Code's own total, the cross-check, is missing for task 10.
-- **10:20** `measure.py`: a session log can hold the same `Agent` call twice, once with no
-  timestamp (seen in task 7), so review calls are now counted once each.
-- **10:25** v2 on its 4 held-out tasks (#7 to #10, Sonnet): inside the range 3 times out of 4.
-  Actual over expected: 0.24, 0.31, 0.42, 0.79. The flat prior's 5.5 rounds made the first two
-  high, and from the 4th finished loop the rounds were learned. The miss, task 9, ended at round 1,
-  while the learned low end was 2 rounds.
-- **10:30** Loop model **v3**, plugin commit bd03886, frozen before any further run. (1) The low end
-  is always one round, because any loop can end at its first review. (2) Each part's cache share is
-  learned from finished loops: the fix turns read about 97% from the cache where the estimate
-  assumed 80%. The 5 finished loops were given their per-part shapes again from their transcripts,
-  with the same code (`split_cost`). Held out for v3: Haiku on #15 and #16, then Sonnet on #2, #3,
-  #5 and #6 once PR #4 is merged.
-- **10:50** v3 on Haiku, #15 and #16: inside the range both times. Actual over expected 1.57 and
-  1.68, a few cents each. Before any Haiku loop the steps were borrowed from the Sonnet loops, and
-  Haiku's fix turns took more steps. In #16 the plugin asked at round 3: the loop had spent USD
-  0.045 against an expected 0.032.
-- **10:55** Two fixes that do not change the forecast (plugin commit e6afcb4). (1) The findings
-  parser now reads "Must fix 0, Should fix 1", which a Haiku reviewer wrote. Round 2 of #16 had
-  been unread. (2) Amounts under USD 0.10 show three decimals. Two more held-out Sonnet tasks for v3,
-  independent of PR #4: #19 (priority marks) and #20 (iCalendar export).
+The times here come from records: commit times (`git log` in this repo and in the plugin's repo), each task's
+`results/<task>/started` and `ended`, the forecast's own timestamp in `vernier-log.jsonl`, and
+GitHub's creation time for each issue. An earlier version of this log gave times written from
+memory, which were wrong; they were corrected after review.
+
+## Timeline
+
+| Time | What |
+|---|---|
+| 08:18:25 | Plugin commit 68485cc: loop model **v1** |
+| 08:20:31 | Issues #1, #2, #3 created |
+| 08:21:16 | Task 1 (#1, Sonnet, v1) starts; forecast logged 08:21:17; ends 08:25:06 |
+| 08:26:39 | Plugin commit 3c19de0: background reviewers read from their own log (bug fix, forecast unchanged) |
+| 09:07:48 | Plugin commit 0df2966: loop model **v2**; in the same second, task 1 recorded as a finished loop by hand |
+| 09:08:01 | Issues #5, #6 created (they build on PR #4) |
+| 09:08:59 | Plugin commit a43d0f1: forecast and round messages written to the log (forecast unchanged) |
+| 09:09:24 | Issues #7 to #10 created (independent of PR #4) |
+| 09:09:41 | Task 7 (#7, Sonnet, v2) starts; forecast 09:09:42; ends 09:10:52 |
+| 09:10:53 | Task 8 (#8, Sonnet, v2) starts; forecast 09:10:54; ends 09:12:11 |
+| 09:11:53 | Plugin commit 3b0b2d9: price tiers in the spend measurement (no effect on Sonnet, which has none) |
+| 09:12:12 | Task 9 (#9, Sonnet, v2) starts; forecast 09:12:13; ends 09:12:54 |
+| 09:12:55 | Task 10 (#10, Sonnet, v2) starts; forecast 09:12:56; its loop ended 09:14:22 (no `ended` file, see below) |
+| 09:13:57 | Issues #15, #16 created |
+| 09:15:54 | Plugin commit bd03886: loop model **v3**; the 5 finished loops given per-part shapes again just before it |
+| 09:16:06 | Task 15 (#15, Haiku, v3) starts; forecast 09:16:07; ends 09:17:34 |
+| 09:16:19 | Plugin commit 52ce556: window share with one decimal (message only), committed during task 15 |
+| 09:17:35 | Task 16 (#16, Haiku, v3) starts; forecast 09:17:36; ends 09:21:19 |
+| 09:21:59 | Plugin commit e6afcb4: findings parser, three decimals under USD 0.10 (forecast unchanged) |
+| 09:22:15 | Issues #19, #20 created |
+| 09:22:27 | Task 19 (#19, Sonnet, v3) starts; forecast 09:22:28; ends 09:23:44 |
+| 09:23:46 | Task 20 (#20, Sonnet, v3) starts; forecast 09:23:46; ends 09:26:04 |
+| after | v1 to v3 were all on the plugin's unreleased branch `loop-forecast` (version 0.10.0 in its files; the latest release is 0.9.0). The release 0.10.0 carries v3. |
+
+Every forecast was logged within 2 seconds of its task starting, before any code was written. Each
+version was committed before the first task it is scored on. The plugin was loaded from its
+working tree, so a task ran whatever code was on disk at each hook call: the tier change was on
+disk before task 8 although committed during it, and the message change of 52ce556 landed during
+task 15. Neither changes a forecast.
+
+## Decisions
+
+- **After task 1: v1 was way off.** Forecast USD 13.18 (1.60 to 48.04), actual 0.68: below the
+  low end, 19x under the expected. Per part, forecast against actual: write 3.11 vs 0.17, review
+  1.01 vs about 0.08, fix 1.01 vs about 0.045. The fault was the step count. The loop command's
+  instructions (about 6,000 characters) were counted as the task, and the step model grows with
+  task length. Also, the API's frozen step model gives a general-purpose agent 15 to 18 steps where
+  these took 3 to 5, and it hardly uses a machine's own median steps. As a check on task 1 itself
+  (in-sample, a diagnosis and not a test), its real step counts priced a review at 0.074 against
+  0.08, so the prices were not at fault. v1 was not run on more tasks: its cause was found.
+- **Two bugs from task 1, neither in the forecast.** Ponytail starts its reviewers in the
+  background, so the findings and the reviewer cost are read from the reviewer's own log, found by
+  the `toolUseId` in its `.meta.json`. Fixed in the plugin and in `measure.py`; task 1 was measured
+  again.
+- **v2:** steps and sizes per part (write, review, fix) come from this machine's finished loops
+  (from one loop on). Without those, they come from its general-purpose runs on the model (from
+  three), and failing that from the API's forecast of the task as written. A fix turn is counted
+  every round. The rounds stay on a flat prior of 1 to 10 until 3 loops have finished.
+- **Task 1 recorded by hand.** Its loop had stayed open because of the background-reviewer bug. It
+  was closed with the fixed code, so it became the first finished loop v2 learns from.
+- **Held out for v2: #7 to #10.** PR #4 (task 1's) waits for the person to merge it, through a merge
+  guard that asks by PR number. #2, #3, #5 and #6 build on it, so they were not run. #7 to #10 build
+  on `main` as it is. They were created before any v2 run.
+- **v2 results:** inside the range 3 times out of 4. Actual over expected was 0.24, 0.31, 0.42 and
+  0.79. Tasks 7 and 8 still used the flat rounds prior. Task 9 was the first with learned rounds,
+  after 3 finished loops. The miss, task 9, ended at round 1 where the learned low end was 2.
+- **Pricing checked** (asked by the person). Sonnet 5.5 is right. Haiku 5.5 costs 5x more above
+  100k tokens a request, and that tier was missed. It is fixed in the plugin's measurement (3b0b2d9)
+  and in the API's estimate (vernier-campaign PR #38, not yet deployed). No request in these runs
+  went above 100k.
+- **Task 10's `claude -p` output was lost**: `run_task.sh` was edited while it ran, so the script's
+  last lines failed. The run itself finished: PR #14 is open, and its loop ended in the plugin's
+  log. Its session id and log were recovered by hand. Only Claude Code's own total, the
+  cross-check, is missing.
+- **v3:**
+  1. The low end is always one round, because any loop can end at its first review.
+  2. Each part's cache share is learned from finished loops. Fix turns read about 97% of their
+     input from the cache, where the estimate assumed 80%.
+
+  The per-part shapes of the 5 finished loops were computed again from their transcripts with the
+  plugin's own code (`split_cost`); those rows are marked `backfilled` in the state. The held-out
+  set fixed at this point was Haiku on #15 and #16, then Sonnet on #2, #3, #5 and #6 once PR #4 was
+  merged.
+- **v3 on Haiku (#15, #16):** inside the range both times; actual over expected 1.57 and 1.68. No
+  Haiku loop had finished yet, so the part shapes were borrowed from the Sonnet loops, and the
+  rounds are pooled over all models. In #16 the plugin asked at round 3, because the loop had spent
+  more than its expected forecast.
+- **Held-out set changed after seeing the Haiku results.** PR #4 was still not merged. So instead
+  of #2, #3, #5 and #6, two new independent Sonnet tasks were written and run: #19 and #20, created
+  at 09:22:15, after task 16 ended at 09:21:19. The agent running this test wrote them, as it wrote
+  all the others. It is a change of test set after a look, stated here and in the README.
+- **v3 on Sonnet (#19, #20):** inside the range both times; actual over expected 1.09 and 1.82. In
+  #20 the plugin asked at round 3.
+- **After review:** this log's times were rebuilt from the records. The README now states the test
+  set change, the hand edits to the state, the borrowing across models, and the asks that were
+  never exercised.
+
+## Other things that changed between runs
+
+- `run_task.sh` changed once in what it runs: the model became a variable (`MODEL`, Sonnet by
+  default) for the Haiku tasks. Every task, task 1 included, ran with the window rate passed
+  (commit 520ecb9, 08:21:13, three seconds before task 1). The edit landed while task 10 ran, so its
+  script's last lines failed: task 10 has no `ended`, and its `claude.json` is a placeholder written
+  by hand.
+- `measure.py` changed twice after runs had been measured: the background-reviewer fix, and
+  counting a review call once when a session log holds it twice (task 7). Every task was measured
+  again with the final version.
+- `measure.py` and the plugin split a task's cost into parts in slightly different ways. The
+  totals agree, but the write and fix parts can differ by about a cent (task 19's write turn: 0.093
+  here, 0.105 in the plugin's history). The per-round tables use `measure.py`.

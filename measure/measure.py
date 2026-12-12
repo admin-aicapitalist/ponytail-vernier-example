@@ -29,6 +29,17 @@ import vernier_loop as loops  # noqa: E402
 VERSIONS = {"task-1": "v1", "task-7": "v2", "task-8": "v2", "task-9": "v2", "task-10": "v2"}  # EXPERIMENT_LOG.md
 
 
+def duration_min(task: str) -> float | None:
+    """Wall clock from the run script's own start and end stamps (None if the end was lost)."""
+    from datetime import datetime
+
+    try:
+        t = [datetime.fromisoformat((ROOT / "results" / task / n).read_text().strip().replace("Z", "+00:00")) for n in ("started", "ended")]
+    except (OSError, ValueError):
+        return None
+    return round((t[1] - t[0]).total_seconds() / 60, 1)
+
+
 def run_model(log: list[dict]) -> str | None:
     return next((e.get("model") for e in log if e.get("event") == "loop_forecast"), None)
 
@@ -37,6 +48,22 @@ def session_files(sid: str) -> tuple[Path, list[Path]]:
     base = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
     main = next(base.glob(f"*/{sid}.jsonl"))
     return main, sorted((main.parent / sid / "subagents").glob("agent-*.jsonl"))
+
+
+def max_request(files: list[Path]) -> int:
+    """The largest single request in the run, in input tokens (cache reads and writes included):
+    a Haiku 5.5 request above 100k is priced at its higher tier."""
+    top = 0
+    for f in files:
+        for line in f.read_text(errors="replace").splitlines():
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            u = (d.get("message") or {}).get("usage") if d.get("type") == "assistant" else None
+            if u:
+                top = max(top, sum(u.get(k) or 0 for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")))
+    return top
 
 
 def review_calls(main: Path) -> list[dict]:
@@ -113,7 +140,7 @@ def measure(task: str, table: dict) -> dict:
         "forecast": fc and {"usd": fc["usd"], "rounds": fc["rounds"], "per": fc["per"], "sources": fc.get("sources"), "ts": fc["ts"], "usd_per_pct": fc.get("usd_per_pct"), "message": fc.get("message")},
         "round_messages": [e.get("message") for e in checks if e.get("message")],
         "actual": {"usd": total, "rounds": len(reviews), "write_usd": sum(write.values()), "rounds_detail": rounds},
-        "claude_code_total_usd": cc.get("total_cost_usd"), "duration_min": round((cc.get("duration_ms") or 0) / 60000, 1),
+        "claude_code_total_usd": cc.get("total_cost_usd"), "duration_min": duration_min(task), "max_request_tokens": max_request([main, *subs]),
         "asked": [json.loads(x) for x in (out_dir / "asked.jsonl").read_text().splitlines()] if (out_dir / "asked.jsonl").exists() else [],
     }
     (out_dir / "measured.json").write_text(json.dumps(res, indent=2) + "\n")
@@ -144,7 +171,7 @@ def summary(results: list[dict]) -> str:
         u, rd = f["usd"], f["rounds"]
         lines.append(
             f"| {r['task']} | {(r['run_model'] or '').replace('claude-', '')} | {r['model_version']} | {d(u['low'])} / **{d(u['expected'])}** / {d(u['high'])} | **{d(a['usd'])}** | "
-            f"{rd['expected']:g} ({rd['low']:g} to {rd['high']:g}) | {a['rounds']} | {('%.2f' % r['claude_code_total_usd']) if r['claude_code_total_usd'] is not None else 'lost'} | {verdict(f, a['usd'])} |"
+            f"{rd['expected']:g} ({rd['low']:g} to {rd['high']:g}) | {a['rounds']} | {d(r['claude_code_total_usd']) if r['claude_code_total_usd'] is not None else 'lost'} | {verdict(f, a['usd'])} |"
         )
     for r in results:
         f, a = r["forecast"], r["actual"]

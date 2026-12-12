@@ -1,0 +1,103 @@
+{
+  "task": "task-20",
+  "session_id": "6ef25ecc-3354-4d32-8fbc-98613efcc903",
+  "model_version": "v3",
+  "run_model": "claude-sonnet-5-5",
+  "forecast": {
+    "usd": {
+      "low": 0.08604800000000001,
+      "expected": 0.264774,
+      "high": 1.4299751
+    },
+    "rounds": {
+      "low": 1,
+      "expected": 2.0,
+      "high": 3.3,
+      "source": "8 finished loops on this machine"
+    },
+    "per": {
+      "write": {
+        "low": 0.036991,
+        "expected": 0.078768,
+        "high": 0.293729
+      },
+      "review": {
+        "low": 0.028451,
+        "expected": 0.061597,
+        "high": 0.241135
+      },
+      "fix": {
+        "low": 0.020606,
+        "expected": 0.031406,
+        "high": 0.103182
+      }
+    },
+    "sources": {
+      "write": "6 finished loop(s) on this machine",
+      "review": "6 finished loop(s) on this machine",
+      "fix": "6 finished loop(s) on this machine"
+    },
+    "ts": 1797067426.6,
+    "usd_per_pct": 1.72,
+    "message": "review loop (ponytail-task-to-pr) on claude-sonnet-5-5: whole loop about 0.2% of your five-hour window (0.1% to 0.8%), USD 0.26 list price (0.086 to 1.43): write, then 2 rounds expected (1 to 3.3; 8 finished loops on this machine) of a review agent (about USD 0.062) and a fix turn (about USD 0.031)."
+  },
+  "round_messages": [
+    "review loop round 2: spent USD 0.26 so far (0.1% of the window) of a forecast USD 0.26 list price (0.086 to 1.43); about USD 0.14 more expected (1 round(s) at about USD 0.14). Findings last round: 1.",
+    "review loop round 3: spent USD 0.36 so far (0.2% of the window) of a forecast USD 0.26 list price (0.086 to 1.43); about USD 0.12 more expected (1 round(s) at about USD 0.12). Findings by round: 1, 1. Over the expected forecast."
+  ],
+  "actual": {
+    "usd": 0.48291870000000003,
+    "rounds": 3,
+    "write_usd": 0.13455910000000001,
+    "rounds_detail": [
+      {
+        "round": 1,
+        "findings": 1,
+        "review_usd": 0.09190170000000002,
+        "fix_usd": 0.046902700000000005,
+        "usd": 0.13880440000000002,
+        "check": null
+      },
+      {
+        "round": 2,
+        "findings": 1,
+        "review_usd": 0.06692880000000001,
+        "fix_usd": 0.0416806,
+        "usd": 0.10860940000000001,
+        "check": {
+          "spent": 0.25565190000000004,
+          "left": 0.13554600000000006,
+          "over": false,
+          "stalled": false
+        }
+      },
+      {
+        "round": 3,
+        "findings": 0,
+        "review_usd": 0.0759327,
+        "fix_usd": 0.025013100000000003,
+        "usd": 0.1009458,
+        "check": {
+          "spent": 0.3642844,
+          "left": 0.12208925000000001,
+          "over": true,
+          "stalled": false
+        }
+      }
+    ]
+  },
+  "claude_code_total_usd": 0.4829187,
+  "duration_min": 2.3,
+  "max_request_tokens": 42963,
+  "asked": [
+    {
+      "tool": "Agent",
+      "input": {
+        "description": "Review PR 22 round 3",
+        "prompt": "Review PR https://github.com/admin-aicapitalist/ponytail-vernier-example/pull/22 . The code is checked out at ~/Documents/projects/ponytail-vernier-example-ics. This is review round 3. Change no code. The user approved posting this review on the PR.\n1. Apply the `ponytail-review` skill to the PR: load it with your skill tool, or read ~/Documents/projects/third_party/ponytail/skills/ponytail-review/SKILL.md.\n2. These decisions are already made. Do not report them again unless you have a new concrete case: none.\n3. Post all findings as ONE GitHub review with event `COMMENT`: write the JSON {\"event\":\"COMMENT\",\"body\":\"...\",\"comments\":[{\"path\":\"...\",\"line\":N,\"side\":\"RIGHT\",\"body\":\"...\"}]} to a temp file and run `gh api repos/admin-aicapitalist/ponytail-vernier-example/pulls/22/reviews --input <file>`. One inline comment per finding, on the line it is about. Every comment body starts with `**ponytail-review (round 3): <Must fix|Should fix|Nice to have>**` and then has the four parts of the finding.\n4. GitHub rejects the whole review if one comment sits on a line that is not part of the PR diff. Check each line against `gh pr diff 22`. A finding outside the diff goes on the nearest changed line it belongs to, or into the review body.\n5. No findings: post a review with only the body `ponytail-review (round 3): no findings.`\n6. Answer with the number of findings per group and the review URL.\nTask context (issue #20): to_ics(todos): one VTODO per todo in a VCALENDAR (RFC 5545), UID from id, SUMMARY escaped, long lines folded at 75 octets, DUE;VALUE=DATE when due, STATUS:COMPLETED when done, CRLF, stdlib only, tests.",
+        "subagent_type": "general-purpose"
+      },
+      "answer": "allow"
+    }
+  ]
+}

@@ -73,6 +73,7 @@
     ]
   },
   "claude_code_total_usd": 0.2894737999999999,
-  "duration_min": 0.0,
+  "duration_min": 1.2,
+  "max_request_tokens": 35457,
   "asked": []
 }
