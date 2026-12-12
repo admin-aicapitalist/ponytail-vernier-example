@@ -1,13 +1,27 @@
 import json
+import os
 import re
+import sqlite3
+from contextlib import closing, contextmanager
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from threading import Lock
 from urllib.parse import parse_qs, urlsplit
 
-TODOS = {}
-_lock = Lock()
-_next_id = 1
+
+@contextmanager
+def _db():
+    # a connection per call (not shared across threads); commits on success, always closes
+    with closing(sqlite3.connect(os.environ.get("TODO_DB", "todo.db"))) as db, db:
+        db.row_factory = sqlite3.Row
+        db.execute("CREATE TABLE IF NOT EXISTS todos (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, due TEXT)")
+        yield db
+
+
+def _todo(row):
+    t = {"id": row["id"], "title": row["title"], "done": bool(row["done"])}
+    if row["due"]:
+        t["due"] = row["due"]
+    return t
 
 
 def today():
@@ -27,8 +41,8 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path != "/todos":
             return self._send(404, {"error": "not found"})
-        with _lock:
-            todos = list(TODOS.values())
+        with _db() as db:
+            todos = [_todo(r) for r in db.execute("SELECT * FROM todos ORDER BY id")]
         overdue = parse_qs(url.query, keep_blank_values=True).get("overdue", ["false"])[-1]
         if overdue not in ("true", "false"):
             return self._send(400, {"error": "overdue must be true or false"})
@@ -38,7 +52,6 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, todos)
 
     def do_POST(self):
-        global _next_id
         if self.path == "/todos":
             try:
                 n = int(self.headers.get("Content-Length") or 0)
@@ -58,27 +71,25 @@ class Handler(BaseHTTPRequestHandler):
                     date.fromisoformat(due)
                 except ValueError:
                     return self._send(400, {"error": "due must be an ISO date"})
-            with _lock:
-                todo = {"id": _next_id, "title": title, "done": False}
-                if due:
-                    todo["due"] = due
-                TODOS[_next_id] = todo
-                _next_id += 1
+            with _db() as db:
+                cur = db.execute("INSERT INTO todos (title, due) VALUES (?, ?)", (title, due or None))
+                todo = _todo(db.execute("SELECT * FROM todos WHERE id = ?", (cur.lastrowid,)).fetchone())
             return self._send(201, todo)
         m = re.fullmatch(r"/todos/([0-9]{1,18})/done", self.path)
         if not m:
             return self._send(404, {"error": "not found"})
-        with _lock:
-            todo = TODOS.get(int(m[1]))
-            if todo:
-                todo["done"] = True
+        with _db() as db:
+            db.execute("UPDATE todos SET done = 1 WHERE id = ?", (int(m[1]),))
+            row = db.execute("SELECT * FROM todos WHERE id = ?", (int(m[1]),)).fetchone()
+        todo = _todo(row) if row else None
         self._send(200, todo) if todo else self._send(404, {"error": "not found"})
 
     def do_DELETE(self):
         m = re.fullmatch(r"/todos/([0-9]{1,18})", self.path)
-        with _lock:
-            todo = TODOS.pop(int(m[1]), None) if m else None
-        self._send(204) if todo else self._send(404, {"error": "not found"})
+        if m:
+            with _db() as db:
+                deleted = db.execute("DELETE FROM todos WHERE id = ?", (int(m[1]),)).rowcount
+        self._send(204) if m and deleted else self._send(404, {"error": "not found"})
 
     def log_message(self, *args):
         pass

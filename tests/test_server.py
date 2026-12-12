@@ -1,3 +1,4 @@
+import contextlib
 import json
 import socket
 import threading
@@ -10,8 +11,14 @@ from todo import server
 
 
 @pytest.fixture
-def base():
-    server.TODOS.clear()
+def base(tmp_path, monkeypatch):
+    monkeypatch.setenv("TODO_DB", str(tmp_path / "t.db"))
+    with serve() as url:
+        yield url
+
+
+@contextlib.contextmanager
+def serve():
     srv = server.make_server(0)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{srv.server_port}"
@@ -107,3 +114,9 @@ def test_overdue_filter(base, monkeypatch):
 @pytest.mark.parametrize("v", ["True", "1", "yes", ""])
 def test_bad_overdue(base, v):
     assert call("GET", base + f"/todos?overdue={v}")[0] == 400
+
+
+def test_todos_survive_restart(base):
+    _, todo = call("POST", base + "/todos", {"title": "a", "due": "2026-12-31"})
+    with serve() as again:
+        assert call("GET", again + "/todos") == (200, [todo])
