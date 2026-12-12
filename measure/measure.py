@@ -26,6 +26,13 @@ import vernier_breakdown as b  # noqa: E402
 import vernier_loop as loops  # noqa: E402
 
 
+VERSIONS = {"task-1": "v1", "task-7": "v2", "task-8": "v2", "task-9": "v2", "task-10": "v2"}  # EXPERIMENT_LOG.md
+
+
+def run_model(log: list[dict]) -> str | None:
+    return next((e.get("model") for e in log if e.get("event") == "loop_forecast"), None)
+
+
 def session_files(sid: str) -> tuple[Path, list[Path]]:
     base = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
     main = next(base.glob(f"*/{sid}.jsonl"))
@@ -102,7 +109,7 @@ def measure(task: str, table: dict) -> dict:
         })
     write = cost.get(0, {"main": 0.0, "review": 0.0, "other_agents": 0.0})
     res = {
-        "task": task, "session_id": sid, "model_version": "v1" if task == "task-1" else "v2",
+        "task": task, "session_id": sid, "model_version": VERSIONS.get(task, "v3"), "run_model": run_model(log),
         "forecast": fc and {"usd": fc["usd"], "rounds": fc["rounds"], "per": fc["per"], "sources": fc.get("sources"), "ts": fc["ts"], "usd_per_pct": fc.get("usd_per_pct"), "message": fc.get("message")},
         "round_messages": [e.get("message") for e in checks if e.get("message")],
         "actual": {"usd": total, "rounds": len(reviews), "write_usd": sum(write.values()), "rounds_detail": rounds},
@@ -111,6 +118,11 @@ def measure(task: str, table: dict) -> dict:
     }
     (out_dir / "measured.json").write_text(json.dumps(res, indent=2) + "\n")
     return res
+
+
+def d(x: float) -> str:
+    """Three decimals under USD 0.10 (Haiku tasks cost cents), else two."""
+    return f"{x:.3f}" if abs(x) < 0.1 else f"{x:.2f}"
 
 
 def verdict(f: dict, actual: float) -> str:
@@ -122,28 +134,28 @@ def verdict(f: dict, actual: float) -> str:
 
 def summary(results: list[dict]) -> str:
     lines = ["# Forecast vs actual", "", "USD at API list price (on a plan: what the same use would cost on the API).", "",
-             "| Task | Loop model | Forecast (low / expected / high) | Actual | Rounds forecast | Rounds actual | Claude Code's total | Verdict |",
-             "|---|---|---|---|---|---|---|---|"]
+             "| Task | Model | Loop model | Forecast (low / expected / high) | Actual | Rounds forecast | Rounds actual | Claude Code's total | Verdict |",
+             "|---|---|---|---|---|---|---|---|---|"]
     for r in results:
         f, a = r["forecast"], r["actual"]
         if not f:
-            lines.append(f"| {r['task']} | {r['model_version']} | no forecast logged | {a['usd']:.2f} | | {a['rounds']} | {r['claude_code_total_usd']} | |")
+            lines.append(f"| {r['task']} | {r['model_version']} | no forecast logged | {d(a['usd'])} | | {a['rounds']} | {r['claude_code_total_usd']} | |")
             continue
         u, rd = f["usd"], f["rounds"]
         lines.append(
-            f"| {r['task']} | {r['model_version']} | {u['low']:.2f} / **{u['expected']:.2f}** / {u['high']:.2f} | **{a['usd']:.2f}** | "
-            f"{rd['expected']:g} ({rd['low']:g} to {rd['high']:g}) | {a['rounds']} | {r['claude_code_total_usd'] or 0:.2f} | {verdict(f, a['usd'])} |"
+            f"| {r['task']} | {(r['run_model'] or '').replace('claude-', '')} | {r['model_version']} | {d(u['low'])} / **{d(u['expected'])}** / {d(u['high'])} | **{d(a['usd'])}** | "
+            f"{rd['expected']:g} ({rd['low']:g} to {rd['high']:g}) | {a['rounds']} | {('%.2f' % r['claude_code_total_usd']) if r['claude_code_total_usd'] is not None else 'lost'} | {verdict(f, a['usd'])} |"
         )
     for r in results:
         f, a = r["forecast"], r["actual"]
-        lines += ["", f"## {r['task']}", "", f"Write turn: forecast {f['per']['write']['expected']:.2f}, actual {a['write_usd']:.2f}." if f else "",
+        lines += ["", f"## {r['task']}", "", f"Write turn: forecast {d(f['per']['write']['expected'])}, actual {d(a['write_usd'])}." if f else "",
                   "", "| Round | Findings | Review agent (forecast / actual) | Fix turn (forecast / actual) | Round total | Check at the round's start (spent / more expected) |", "|---|---|---|---|---|---|"]
         for rd in a["rounds_detail"]:
             chk = rd["check"]
-            c = f"{chk['spent']:.2f} / {chk['left']:.2f}" + (" ASKED" if chk.get("over") or chk.get("stalled") else "") if chk else "(round 1: forecast only)"
+            c = f"{d(chk['spent'])} / {d(chk['left'])}" + (" ASKED" if chk.get("over") or chk.get("stalled") else "") if chk else "(round 1: forecast only)"
             fr = f["per"]["review"]["expected"] if f else 0
             ff = f["per"]["fix"]["expected"] if f else 0
-            lines.append(f"| {rd['round']} | {rd['findings']} | {fr:.2f} / {rd['review_usd']:.2f} | {ff:.2f} / {rd['fix_usd']:.2f} | {rd['usd']:.2f} | {c} |")
+            lines.append(f"| {rd['round']} | {rd['findings']} | {d(fr)} / {d(rd['review_usd'])} | {d(ff)} / {d(rd['fix_usd'])} | {d(rd['usd'])} | {c} |")
     return "\n".join(lines) + "\n"
 
 
