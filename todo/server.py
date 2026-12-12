@@ -24,6 +24,10 @@ def _todo(row):
     return t
 
 
+# no due date (NULL) is never overdue; shared by /stats and ?overdue=true
+OVERDUE = "done = 0 AND due < ?"
+
+
 def today():
     return date.today()  # a function so tests can pin the date
 
@@ -54,13 +58,18 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlsplit(self.path)
+        if url.path == "/stats":
+            with _db() as db:
+                total, done, overdue = db.execute(
+                    f"SELECT COUNT(*), COALESCE(SUM(done), 0), COALESCE(SUM({OVERDUE}), 0) FROM todos",
+                    (today().isoformat(),)).fetchone()
+            return self._send(200, {"total": total, "done": done, "open": total - done, "overdue": overdue})
         if url.path != "/todos":
             return self._send(404, {"error": "not found"})
         overdue = parse_qs(url.query, keep_blank_values=True).get("overdue", ["false"])[-1]
         if overdue not in ("true", "false"):
             return self._send(400, {"error": "overdue must be true or false"})
-        # no due date (NULL) is never overdue
-        where, args = ("WHERE done = 0 AND due < ?", (today().isoformat(),)) if overdue == "true" else ("", ())
+        where, args = (f"WHERE {OVERDUE}", (today().isoformat(),)) if overdue == "true" else ("", ())
         with _db() as db:
             todos = [_todo(r) for r in db.execute(f"SELECT * FROM todos {where} ORDER BY id", args)]
         self._send(200, todos)
