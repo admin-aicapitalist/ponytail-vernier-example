@@ -37,6 +37,21 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _title_body(self):
+        """Parsed JSON body with a valid "title", else sends 400 and returns None."""
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            if not 0 <= n <= 1_000_000:
+                raise ValueError
+            body = json.loads(self.rfile.read(n))
+            title = body["title"]
+            if not isinstance(title, str) or not title.strip():
+                raise ValueError
+            title.encode()  # a lone surrogate (JSON "\ud800") cannot be stored
+        except (ValueError, KeyError, TypeError, RecursionError):  # UnicodeEncodeError is a ValueError
+            return self._send(400, {"error": "title required"})
+        return body
+
     def do_GET(self):
         url = urlsplit(self.path)
         if url.path != "/todos":
@@ -52,20 +67,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if self.path == "/todos":
-            try:
-                n = int(self.headers.get("Content-Length") or 0)
-                if not 0 <= n <= 1_000_000:
-                    raise ValueError
-                body = json.loads(self.rfile.read(n))
-                title = body["title"]
-            except (ValueError, KeyError, TypeError, RecursionError):
-                return self._send(400, {"error": "title required"})
-            if not isinstance(title, str) or not title.strip():
-                return self._send(400, {"error": "title required"})
-            try:
-                title.encode()  # a lone surrogate (JSON "\ud800") cannot be stored
-            except UnicodeEncodeError:
-                return self._send(400, {"error": "title required"})
+            body = self._title_body()
+            if not body:
+                return
+            title = body["title"]
             due = body.get("due")
             if "due" in body:
                 try:
@@ -86,6 +91,18 @@ class Handler(BaseHTTPRequestHandler):
             row = db.execute("SELECT * FROM todos WHERE id = ?", (int(m[1]),)).fetchone()
         todo = _todo(row) if row else None
         self._send(200, todo) if todo else self._send(404, {"error": "not found"})
+
+    def do_PATCH(self):
+        m = re.fullmatch(r"/todos/([0-9]{1,18})", self.path)
+        if not m:
+            return self._send(404, {"error": "not found"})
+        body = self._title_body()
+        if not body:
+            return
+        with _db() as db:
+            db.execute("UPDATE todos SET title = ? WHERE id = ?", (body["title"], int(m[1])))
+            row = db.execute("SELECT * FROM todos WHERE id = ?", (int(m[1]),)).fetchone()
+        self._send(200, _todo(row)) if row else self._send(404, {"error": "not found"})
 
     def do_DELETE(self):
         m = re.fullmatch(r"/todos/([0-9]{1,18})", self.path)
