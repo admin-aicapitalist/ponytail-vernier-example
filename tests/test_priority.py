@@ -7,6 +7,7 @@ from todo.priority import split_priority
     "title, expected",
     [
         ("Buy milk", ("Buy milk", 0)),
+        ("Buy milk  ", ("Buy milk", 0)),
         ("Buy milk!", ("Buy milk", 1)),
         ("Buy milk !!", ("Buy milk", 2)),
         ("Buy milk!!!", ("Buy milk", 3)),
