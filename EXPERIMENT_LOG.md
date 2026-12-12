@@ -121,3 +121,4 @@ task 15. Neither changes a forecast.
   last six, write turns 6 to 8 steps then 7 to 9, and the fix turn's first request 32k to 38k
   tokens then 36k to 42k. The forecast takes the median of all past loops, so it lags; weighting
   recent loops is the next change to test.
+- **Decision (Dec 12):** no v4. Weighting recent loops will not be built; v3 is the released forecast (plugin 0.10.0, messages in 0.10.1).
