@@ -6,3 +6,4 @@ results/*/state/
 results/*/mcp.json
 todos.json
 results/state/
+todo.db
