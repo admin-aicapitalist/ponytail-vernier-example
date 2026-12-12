@@ -21,7 +21,7 @@ def next_due(due, rule):
             month = due.month % 12 + 1
             day = min(due.day, calendar.monthrange(year, month)[1])
             return due.replace(year=year, month=month, day=day)
-        match = _EVERY_N_DAYS.fullmatch(rule)
+        match = isinstance(rule, str) and _EVERY_N_DAYS.fullmatch(rule)
         if match:
             return due + timedelta(days=int(match[1]))
     except OverflowError:

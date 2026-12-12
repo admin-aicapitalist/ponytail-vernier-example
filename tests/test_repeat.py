@@ -35,7 +35,7 @@ def test_monthly_from_shortened_day_stays_on_that_day():
 @pytest.mark.parametrize(
     "rule",
     ["", "fortnightly", "Daily", "every 0 days", "every 007 days", "every -1 days", "every 2 weeks", "every 2 day",
-     "every 99999999999 days"],
+     "every 99999999999 days", None, 3],
 )
 def test_bad_rule_raises(rule):
     with pytest.raises(ValueError):
