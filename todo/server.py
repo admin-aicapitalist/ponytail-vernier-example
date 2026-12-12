@@ -29,7 +29,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(404, {"error": "not found"})
         with _lock:
             todos = list(TODOS.values())
-        overdue = parse_qs(url.query).get("overdue", ["false"])[-1]
+        overdue = parse_qs(url.query, keep_blank_values=True).get("overdue", ["false"])[-1]
         if overdue not in ("true", "false"):
             return self._send(400, {"error": "overdue must be true or false"})
         if overdue == "true":
