@@ -29,7 +29,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(404, {"error": "not found"})
         with _lock:
             todos = list(TODOS.values())
-        if parse_qs(url.query).get("overdue") == ["true"]:
+        overdue = parse_qs(url.query).get("overdue", ["false"])[-1]
+        if overdue not in ("true", "false"):
+            return self._send(400, {"error": "overdue must be true or false"})
+        if overdue == "true":
             now = today().isoformat()
             todos = [t for t in todos if not t["done"] and t.get("due", now) < now]
         self._send(200, todos)

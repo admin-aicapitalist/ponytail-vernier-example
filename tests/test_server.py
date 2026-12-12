@@ -102,3 +102,8 @@ def test_overdue_filter(base, monkeypatch):
     code, got = call("GET", base + "/todos?overdue=true")
     assert code == 200 and [t["id"] for t in got] == [ids["past"]]
     assert len(call("GET", base + "/todos")[1]) == 4
+
+
+@pytest.mark.parametrize("v", ["True", "1", "yes", ""])
+def test_bad_overdue(base, v):
+    assert call("GET", base + f"/todos?overdue={v}")[0] == 400
