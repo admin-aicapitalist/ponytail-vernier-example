@@ -116,5 +116,8 @@ task 15. Neither changes a forecast.
 - **Tasks 3, 5, 6 (Sonnet, v3):** #3 (PR #24) 1.83x with 3 rounds; #5 (PR #25) 0.90x with 1 round,
   the first v3 task to come in under its expected forecast; #6 (PR #26) 1.13x with 2 rounds.
   v3 over all 8 tasks: 0.90x to 1.83x, 7 of 8 low; the 6 Sonnet tasks together 1.34x. On Sonnet
-  the ratio follows the rounds (3 rounds: 1.82, 1.83; 2: 1.09 to 1.34; 1: 0.90). The idea that
-  the forecast lags a growing app is not supported by these four: their sizes did not climb.
+  the ratio follows the rounds (3 rounds: 1.82, 1.83; 2: 1.09 to 1.34; 1: 0.90). The sizes did
+  climb as the app grew: Sonnet reviews took 3 to 4.5 steps in the first loops and 5 to 5.5 in the
+  last six, write turns 6 to 8 steps then 7 to 9, and the fix turn's first request 32k to 38k
+  tokens then 36k to 42k. The forecast takes the median of all past loops, so it lags; weighting
+  recent loops is the next change to test.

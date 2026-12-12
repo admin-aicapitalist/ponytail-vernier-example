@@ -29,6 +29,16 @@ import vernier_loop as loops  # noqa: E402
 VERSIONS = {"task-1": "v1", "task-7": "v2", "task-8": "v2", "task-9": "v2", "task-10": "v2"}  # EXPERIMENT_LOG.md
 
 
+def scrub(root: Path) -> None:
+    """Replace this machine's home folder with ~ in a task's files: the repo is public."""
+    home = str(Path.home())
+    for f in root.glob("*"):
+        if f.is_file() and f.suffix in (".json", ".jsonl", ".md"):
+            text = f.read_text(errors="replace")
+            if home in text:
+                f.write_text(text.replace(home, "~"))
+
+
 def duration_min(task: str) -> float | None:
     """Wall clock from the run script's own start and end stamps (None if the end was lost)."""
     from datetime import datetime
@@ -193,6 +203,8 @@ def main(tasks: list[str]) -> int:
     results = [measure(t, table) for t in tasks]
     text = summary(results)
     (ROOT / "results" / "summary.md").write_text(text)
+    for d in (ROOT / "results").glob("task-*"):
+        scrub(d)
     print(text)
     return 0
 
