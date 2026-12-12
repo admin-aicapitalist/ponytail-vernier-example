@@ -15,6 +15,8 @@ export VERNIER_API_KEY=${VERNIER_API_KEY:-$(cat "${VERNIER_KEY_FILE:?key file}")
 # one state folder for the whole experiment: loops learned in task 1 count in task 2
 export VERNIER_STATE_DIR=${VERNIER_STATE_DIR:-$ROOT/results/state}
 export VERNIER_LOOP_MODEL=claude-sonnet-5-5
+# what 1% of the five-hour window costs, learned by the plugin on this machine (claude -p has no status line to learn it)
+export VERNIER_USD_PER_PCT=${VERNIER_USD_PER_PCT:-1.72}
 export E2E_ASKED="$OUT/asked.jsonl" E2E_ANSWERS='[]'   # every question the person would see: allowed, logged
 mkdir -p "$VERNIER_STATE_DIR"
 cat > "$OUT/mcp.json" <<JSON
