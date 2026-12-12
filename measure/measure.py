@@ -50,7 +50,7 @@ def review_calls(main: Path) -> list[dict]:
                 ends.setdefault(blk.get("tool_use_id"), ts)
     for c in calls:
         c["end"] = ends.get(c["id"])
-        c["findings"] = loops.findings(loops.tool_result_text(str(main), c["id"]))
+        c["findings"] = loops.findings(loops.answer_text(str(main), c["id"]))
     return calls
 
 
@@ -80,8 +80,8 @@ def measure(task: str, table: dict) -> dict:
         rows = b.read_file(f)["rows"]
         if not rows:
             continue
-        first = rows[0][b.TS]
-        is_review = any(rv["start"] - 1 <= first <= (rv["end"] or 1e12) for rv in reviews)
+        # the subagent's .meta.json names the tool call that started it
+        is_review = b.v.read_json(f.with_name(f.stem + ".meta.json"), {}).get("toolUseId") in {rv["id"] for rv in reviews}
         for r in rows:
             if r[b.ID] in seen:
                 continue
