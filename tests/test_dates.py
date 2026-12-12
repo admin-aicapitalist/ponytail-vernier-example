@@ -21,7 +21,7 @@ def test_parse_due(text, want):
     assert parse_due(text, TODAY) == want
 
 
-@pytest.mark.parametrize("text", ["", "soon", "2026-13-01", "in days", "in -1 days", "next friday"])
+@pytest.mark.parametrize("text", ["", "soon", "2026-13-01", "in days", "in -1 days", "in 99999 days", "next friday"])
 def test_invalid(text):
     with pytest.raises(ValueError):
         parse_due(text, TODAY)

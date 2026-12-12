@@ -11,7 +11,7 @@ def parse_due(text: str, today: date) -> date:
         return today
     if t == "tomorrow":
         return today + timedelta(days=1)
-    if m := re.fullmatch(r"in (\d+) days?", t):
+    if m := re.fullmatch(r"in (\d{1,4}) days?", t):
         return today + timedelta(days=int(m[1]))
     if t in _DAYS:
         # next one, never today: a 7-day jump when today is that weekday
