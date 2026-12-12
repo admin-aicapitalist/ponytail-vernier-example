@@ -28,9 +28,11 @@ class Handler(BaseHTTPRequestHandler):
         global _next_id
         if self.path == "/todos":
             try:
-                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)))
-                title = body["title"]
-            except (ValueError, KeyError, TypeError):
+                n = int(self.headers.get("Content-Length") or 0)
+                if n < 0:
+                    raise ValueError
+                title = json.loads(self.rfile.read(n))["title"]
+            except (ValueError, KeyError, TypeError, RecursionError):
                 return self._send(400, {"error": "title required"})
             if not isinstance(title, str) or not title.strip():
                 return self._send(400, {"error": "title required"})

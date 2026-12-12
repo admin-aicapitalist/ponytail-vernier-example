@@ -1,4 +1,5 @@
 import json
+import socket
 import threading
 import urllib.error
 import urllib.request
@@ -67,3 +68,11 @@ def test_unknown_route_and_huge_id(base):
     assert call("GET", base + "/nope")[0] == 404
     assert call("DELETE", f"{base}/todos/{'9' * 5000}")[0] == 404
     assert call("POST", f"{base}/todos/{'9' * 5000}/done")[0] == 404
+
+
+def test_negative_content_length_and_deep_json(base):
+    port = int(base.rsplit(":", 1)[1])
+    with socket.create_connection(("127.0.0.1", port), timeout=5) as c:
+        c.sendall(b"POST /todos HTTP/1.0\r\nContent-Length: -1\r\n\r\n")
+        assert c.recv(100).startswith(b"HTTP/1.0 400")
+    assert call("POST", base + "/todos", b"[" * 100000)[0] == 400
