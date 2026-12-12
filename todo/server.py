@@ -41,14 +41,13 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path != "/todos":
             return self._send(404, {"error": "not found"})
-        with _db() as db:
-            todos = [_todo(r) for r in db.execute("SELECT * FROM todos ORDER BY id")]
         overdue = parse_qs(url.query, keep_blank_values=True).get("overdue", ["false"])[-1]
         if overdue not in ("true", "false"):
             return self._send(400, {"error": "overdue must be true or false"})
-        if overdue == "true":
-            now = today().isoformat()
-            todos = [t for t in todos if not t["done"] and t.get("due", now) < now]
+        # no due date (NULL) is never overdue
+        where, args = ("WHERE done = 0 AND due < ?", (today().isoformat(),)) if overdue == "true" else ("", ())
+        with _db() as db:
+            todos = [_todo(r) for r in db.execute(f"SELECT * FROM todos {where} ORDER BY id", args)]
         self._send(200, todos)
 
     def do_POST(self):
