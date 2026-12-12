@@ -5,3 +5,4 @@ __pycache__/
 results/*/state/
 results/*/mcp.json
 todos.json
+results/state/

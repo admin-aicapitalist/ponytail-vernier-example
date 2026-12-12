@@ -1,6 +1,8 @@
 {
   "task": "task-1",
   "session_id": "43affaa4-8966-4d5e-be97-19421037a793",
+  "model_version": "v1",
+  "run_model": "claude-sonnet-5-5",
   "forecast": {
     "usd": {
       "low": 1.6028129999999998,
@@ -30,9 +32,12 @@
         "high": 2.156473
       }
     },
+    "sources": {},
     "ts": 1797063677.1,
-    "usd_per_pct": 1.72
+    "usd_per_pct": 1.72,
+    "message": null
   },
+  "round_messages": [],
   "actual": {
     "usd": 0.6846742,
     "rounds": 4,
@@ -88,6 +93,7 @@
     ]
   },
   "claude_code_total_usd": 0.6846741999999999,
-  "duration_min": 0.1,
+  "duration_min": 3.8,
+  "max_request_tokens": 45271,
   "asked": []
 }
