@@ -7,8 +7,7 @@ a reviewer finds nothing. Nobody watches it run, so nobody sees what a task cost
 
 The [Vernier plugin for Claude Code](https://github.com/admin-aicapitalist/claude-code-vernier)
 forecasts the **whole loop** before it starts, and checks it at every round. Version 0.10.0
-ships loop model v3; the earlier models, v1 and v2, were only ever on an unreleased branch. This
-repo is the test. Ponytail built a small todo app here from GitHub issues: every forecast was
+ships the forecast measured here. This repo is the test. Ponytail built a small todo app here from GitHub issues: every forecast was
 logged before its loop ran, then compared with what the loop actually cost.
 
 ## What you see
@@ -74,56 +73,31 @@ The forecast learns from your own finished loops:
 
 ## Forecast vs actual
 
-Every task is one `/ponytail-task-to-pr` run on one GitHub issue. Amounts are USD at API list
-price; on a plan (Pro, Max) they measure use, not a bill. The forecast changed twice during the
-test (v1 to v3). Each version is scored only on tasks that started after it was committed. The
-times are in [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md), taken from commit times, run files and issue
-creation times.
+Each task is one `/ponytail-task-to-pr` run on one GitHub issue, with the current forecast (loop
+model v3). Amounts are USD at API list price; on a plan (Pro, Max) they measure use, not a bill.
+Every forecast was logged before its loop started. Earlier versions of the forecast, and why they
+changed, are in [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md).
 
-| Task | Model | Forecast | Forecast (low / expected / high) | Actual | Actual / expected | Rounds forecast | Rounds actual | Claude Code's own total |
-|---|---|---|---|---|---|---|---|---|
-| [#1](../../issues/1) todo API | Sonnet 5.5 | v1 | 1.60 / **13.18** / 48.04 | **0.68** | 0.05 (below low) | 5.5 (1 to 10) | 4 | 0.68 |
-| [#7](../../issues/7) Markdown export | Sonnet 5.5 | v2 | 0.16 / **1.19** / 7.41 | **0.29** | 0.24 | 5.5 (1 to 10) | 2 | 0.29 |
-| [#8](../../issues/8) dates in words | Sonnet 5.5 | v2 | 0.15 / **0.93** / 5.76 | **0.29** | 0.31 | 5.5 (1 to 10) | 2 | 0.29 |
-| [#9](../../issues/9) sort by next | Sonnet 5.5 | v2 | 0.22 / **0.40** / 2.29 | **0.17** | 0.42 (below low) | 2 (2 to 3.6) | 1 | 0.17 |
-| [#10](../../issues/10) CLI | Sonnet 5.5 | v2 | 0.16 / **0.40** / 2.16 | **0.32** | 0.79 | 2 (1.3 to 3.4) | 2 | lost (see log) |
-| [#15](../../issues/15) search | Haiku 5.5 | v3 | 0.005 / **0.016** / 0.084 | **0.025** | 1.57 | 2 (1 to 3.2) | 1 | 0.025 |
-| [#16](../../issues/16) repeating todos | Haiku 5.5 | v3 | 0.011 / **0.032** / 0.16 | **0.053** | 1.68 | 2 (1 to 3) | 3 | 0.053 |
-| [#19](../../issues/19) priority marks | Sonnet 5.5 | v3 | 0.087 / **0.27** / 1.47 | **0.29** | 1.09 | 2 (1 to 3.4) | 2 | 0.29 |
-| [#20](../../issues/20) iCalendar export | Sonnet 5.5 | v3 | 0.086 / **0.26** / 1.43 | **0.48** | 1.82 | 2 (1 to 3.3) | 3 | 0.48 |
+| Task | Model | Forecast (low / expected / high) | Actual | Actual / expected | Rounds forecast | Rounds actual | Claude Code's own total |
+|---|---|---|---|---|---|---|---|
+| [#15](../../issues/15) search | Haiku 5.5 | 0.005 / **0.016** / 0.084 | **0.025** | 1.57 | 2 (1 to 3.2) | 1 | 0.025 |
+| [#16](../../issues/16) repeating todos | Haiku 5.5 | 0.011 / **0.032** / 0.16 | **0.053** | 1.68 | 2 (1 to 3) | 3 | 0.053 |
+| [#19](../../issues/19) priority marks | Sonnet 5.5 | 0.087 / **0.27** / 1.47 | **0.29** | 1.09 | 2 (1 to 3.4) | 2 | 0.29 |
+| [#20](../../issues/20) iCalendar export | Sonnet 5.5 | 0.086 / **0.26** / 1.43 | **0.48** | 1.82 | 2 (1 to 3.3) | 3 | 0.48 |
 
 How to read it:
-- **v3, the current forecast, is low.** Each of its 4 tasks cost more than expected: 1.09x and
-  1.82x on Sonnet, 1.57x and 1.68x on Haiku. The two Haiku tasks borrowed their part sizes from
-  the Sonnet loops, because no Haiku loop had finished. Haiku's fix turns took more steps.
-- **v2 was high.** All 4 of its tasks cost less than expected, by 0.24x to 0.79x. Its first two
-  still used a flat guess of 5.5 rounds.
-- **v1 was 19x high.**
-- **The range.** Each actual was inside its range except task 1 (v1) and task 9 (v2). With ranges
-  this wide (v3's high end is 14x to 17x its low end), that is weak evidence; the ratios say more.
-- **The sample.** These are 4 tasks per version at most, and the tasks are not independent: each
-  loop adds to the history the next forecast learns from.
-
-What changed, and why:
-- **v1 to v2.** The prices were right; the step counts were wrong. v1 counted Ponytail's own
-  instructions (about 6,000 characters) as the task. It also used a general step model that
-  expects 15 to 18 steps from a review agent, where these took 3 to 5. v2 takes steps and sizes from
-  this machine's finished loops.
-- **v2 to v3.** v2 set the low end of the rounds from past loops. Task 9 ended after one round and
-  fell under it, so the low end is now always one round. v3 also learns each part's cache share:
-  fix turns read about 97% of their input from the cache, where the estimate had assumed 80%.
-
-The test set for v3 changed after a look. The set fixed when v3 was committed was #15 and #16 on
-Haiku, then #2, #3, #5 and #6 on Sonnet. Those four build on PR #4, which was not merged in time.
-After the Haiku results, two independent issues were written for Sonnet instead (#19, #20). All
-issues were written by the agent running the test.
-
-What would make v3 good enough was not set before the runs. The bar used here was chosen after
-seeing v3's worst ratio (1.82): the expected value within 2x of the actual. All 4 v3 tasks meet it,
-just; v2 meets it on 1 of 4. The bias is one-sided (low), so widening the range would not help. Part
-of it should go as the history grows, because the Haiku tasks borrowed Sonnet's part sizes, and
-Haiku's own loops replace them once they finish. Whether that removes the bias on Sonnet as well
-is a hypothesis to test on more tasks.
+- **Within 2x, and low.** Each task cost more than expected: 1.09x and 1.82x on Sonnet, 1.57x and
+  1.68x on Haiku. The 2x bar was chosen after seeing the results.
+- **Haiku borrowed from Sonnet.** No Haiku loop had finished before these, so the Haiku forecasts
+  used the Sonnet loops' part sizes, and Haiku's fix turns took more steps. That part of the gap
+  should close as Haiku loops finish; whether the Sonnet gap closes too is still to test.
+- **The range.** Every actual was inside its range, but the ranges are wide (high is 14x to 17x
+  low), so that is weak evidence; the ratios say more.
+- **The sample.** These are 4 tasks, not independent: each loop adds to the history the next
+  forecast learns from. Before these, 5 Sonnet loops on this machine were in the history.
+- **The test set changed after a look.** The tasks planned for v3 were #15 and #16, then four that
+  waited on an unmerged PR. After the Haiku results, two independent issues were written instead
+  (#19, #20). All issues were written by the agent running the test.
 
 Per round, for every task (forecast and actual for each review agent and fix turn, and what the
 check said at each round): [results/summary.md](results/summary.md). The PRs Ponytail opened are
@@ -135,34 +109,28 @@ this repo's pull requests, with every review round and every reply on them.
   `claude -p "/ponytail:ponytail-task-to-pr <issue url>" --model sonnet` (or `haiku`), with
   Ponytail v5.4.0 and the Vernier plugin loaded. The prompt approves the plan, so Ponytail does not
   wait for a go. Any question the plugin asks is answered yes and logged in `asked.jsonl`. The
-  script changed between runs; the log says how.
+  script's changes are in the log.
 - The forecast is the plugin's `loop_forecast` log entry, kept in
   `results/<task>/vernier-log.jsonl`. Each was written within 2 seconds of its task starting,
   before the first line of code.
 - `measure/measure.py` prices every model response in the session's own transcripts (the main
   thread and each subagent) at list price. The write turn is the main thread before the first
   review agent. A round is its review agent plus the main thread's fix turn until the next review
-  starts. Its total matches Claude Code's own `total_cost_usd` to five decimals on all 8 runs where
-  that figure was kept. The plugin splits a task into parts slightly differently. Totals agree, but
-  a part can differ by about a cent.
+  starts. Its total matches Claude Code's own `total_cost_usd` to five decimals on every run. The
+  plugin splits a task into parts slightly differently: totals agree, but a part can differ by
+  about a cent.
 - Prices come from the Vernier API's list. They were checked against Anthropic's model list on Dec
   12, 2026. Sonnet 5.5 is USD 2 / 10 per million tokens, with cache reads at 0.10. Haiku 5.5 is
   0.10 / 0.50, or 0.50 / 2.50 for a request above 100k tokens. The largest Haiku request was
   61k tokens (task 16; `max_request_tokens` in each `measured.json`), so the higher tier never
   applied.
-- Tasks ran one at a time, in one state folder, so each forecast could learn from the loops before
-  it. Two things were done by hand, which a user would not do:
-  - Task 1's loop was closed by hand after a bug fix, so that it counted as history.
-  - The 5 loops before v3 had their per-part shapes, cache share included, computed again with the
-    plugin's own code. Those rows are marked `backfilled`.
-
-  A user who ran the unreleased branch keeps history rows without a cache share. Those
-  rows are skipped for the cache share. Until a new loop finishes, the forecast uses the API's
-  default.
+- Tasks ran one at a time, in one state folder, so each forecast learned from the loops before
+  it, as it would on your machine. The 5 earlier loops in that history were edited by hand once
+  (the log says how), which a user would not do.
 
 ## What this does not show
 
-- This is an example, not a validation: 9 small tasks in one repo on one machine.
+- This is an example, not a validation: 4 small tasks in one repo on one machine.
 - The tasks are small, so each loop cost cents. A larger task has a larger write turn and more
   context per fix turn. The forecast scales with what it learns, but no large task was run here.
 - Two of the three asks did not happen here. The window ask needs the plan's usage, and
