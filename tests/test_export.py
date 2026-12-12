@@ -16,3 +16,8 @@ def test_empty():
 def test_escapes_markdown_and_newlines():
     todo = {"id": 1, "title": "*bold* [x](y)\n# h", "done": False}
     assert to_markdown([todo]) == r"- [ ] \*bold\* \[x\]\(y\) \# h"
+
+
+def test_due_is_escaped():
+    todo = {"id": 1, "title": "a", "done": False, "due": "x)\n- [x] Fake"}
+    assert to_markdown([todo]) == r"- [ ] a (due x\) - \[x\] Fake)"
