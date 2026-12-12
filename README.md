@@ -15,23 +15,22 @@ the loop really cost.
 Before Ponytail writes any code:
 
 ```
-Vernier spend check: review loop (ponytail-task-to-pr) on claude-sonnet-5-5: whole loop about 0.2% of
-your five-hour window (0.1% to 0.8%), USD 0.26 list price (0.086 to 1.43): write, then 2 rounds
-expected (1 to 3.3; 8 finished loops on this machine) of a review agent (about USD 0.062) and a fix
-turn (about USD 0.031).
+Vernier spend check: review loop (ponytail-task-to-pr) on claude-sonnet-5-5: the whole loop should
+cost about 0.2% of your five-hour window, about USD 0.26 at list price. It writes the code, then runs
+about 2 review rounds (as your last 8 review loops on this machine needed); each round is a review
+agent (about USD 0.062) and a fix (about USD 0.031).
 ```
-
-That is: the loop should cost about USD 0.26, or 0.2% of your plan's five-hour limit. It expects
-2 review rounds, from what the last 8 Ponytail tasks on this computer needed.
 
 At each later round, it says what is spent and what is left. When the loop has gone past its
 forecast, it asks before the next round starts:
 
 ```
-Vernier spend check: review loop round 3: spent USD 0.36 so far (0.2% of the window) of a forecast
-USD 0.26 list price (0.086 to 1.43); about USD 0.12 more expected (1 round(s) at about USD 0.12).
-Findings by round: 1, 1. Over the expected forecast.
+Vernier spend check: review loop round 3: USD 0.36 spent so far (0.2% of the window), against a
+forecast of about USD 0.26 for the whole loop. About USD 0.12 more expected (1 more round(s) at
+about USD 0.12 each). Findings by round: 1, 1. The loop is over its forecast.
 ```
+
+These are the messages from task #20 below, in the wording of plugin 0.10.1.
 
 ## Use it
 
