@@ -9,8 +9,10 @@ USD at API list price (on a plan: what the same use would cost on the API).
 | task-8 | sonnet-5-5 | v2 | 0.15 / **0.93** / 5.76 | **0.29** | 5.5 (1 to 10) | 2 | 0.29 | inside the range; actual / expected 0.31x |
 | task-9 | sonnet-5-5 | v2 | 0.22 / **0.40** / 2.29 | **0.17** | 2 (2 to 3.6) | 1 | 0.17 | OUTSIDE the range; actual / expected 0.42x |
 | task-10 | sonnet-5-5 | v2 | 0.16 / **0.40** / 2.16 | **0.32** | 2 (1.3 to 3.4) | 2 | lost | inside the range; actual / expected 0.79x |
-| task-15 | haiku-5-5 | v3 | 0.005 / **0.016** / 0.084 | **0.025** | 2 (1 to 3.2) | 1 | 0.02 | inside the range; actual / expected 1.57x |
-| task-16 | haiku-5-5 | v3 | 0.011 / **0.032** / 0.16 | **0.053** | 2 (1 to 3) | 3 | 0.05 | inside the range; actual / expected 1.68x |
+| task-15 | haiku-5-5 | v3 | 0.005 / **0.016** / 0.084 | **0.025** | 2 (1 to 3.2) | 1 | 0.025 | inside the range; actual / expected 1.57x |
+| task-16 | haiku-5-5 | v3 | 0.011 / **0.032** / 0.16 | **0.053** | 2 (1 to 3) | 3 | 0.053 | inside the range; actual / expected 1.68x |
+| task-19 | sonnet-5-5 | v3 | 0.087 / **0.27** / 1.47 | **0.29** | 2 (1 to 3.4) | 2 | 0.29 | inside the range; actual / expected 1.09x |
+| task-20 | sonnet-5-5 | v3 | 0.086 / **0.26** / 1.43 | **0.48** | 2 (1 to 3.3) | 3 | 0.48 | inside the range; actual / expected 1.82x |
 
 ## task-1
 
@@ -75,3 +77,22 @@ Write turn: forecast 0.014, actual 0.013.
 | 1 | 3 | 0.007 / 0.010 | 0.002 / 0.010 | 0.020 | (round 1: forecast only) |
 | 2 | 1 | 0.007 / 0.008 | 0.002 / 0.006 | 0.014 | 0.031 / 0.019 |
 | 3 | 0 | 0.007 / 0.005 | 0.002 / 0.002 | 0.007 | 0.045 / 0.017 ASKED |
+
+## task-19
+
+Write turn: forecast 0.081, actual 0.093.
+
+| Round | Findings | Review agent (forecast / actual) | Fix turn (forecast / actual) | Round total | Check at the round's start (spent / more expected) |
+|---|---|---|---|---|---|
+| 1 | 1 | 0.063 / 0.091 | 0.030 / 0.043 | 0.13 | (round 1: forecast only) |
+| 2 | 0 | 0.063 / 0.048 | 0.030 / 0.015 | 0.063 | 0.21 / 0.12 |
+
+## task-20
+
+Write turn: forecast 0.079, actual 0.13.
+
+| Round | Findings | Review agent (forecast / actual) | Fix turn (forecast / actual) | Round total | Check at the round's start (spent / more expected) |
+|---|---|---|---|---|---|
+| 1 | 1 | 0.062 / 0.092 | 0.031 / 0.047 | 0.14 | (round 1: forecast only) |
+| 2 | 1 | 0.062 / 0.067 | 0.031 / 0.042 | 0.11 | 0.26 / 0.14 |
+| 3 | 0 | 0.062 / 0.076 | 0.031 / 0.025 | 0.10 | 0.36 / 0.12 ASKED |
