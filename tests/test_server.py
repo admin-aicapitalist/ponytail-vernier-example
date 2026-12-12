@@ -77,3 +77,28 @@ def test_negative_content_length_and_deep_json(base):
             c.sendall(b"POST /todos HTTP/1.0\r\nContent-Length: %d\r\n\r\n" % n)
             assert c.recv(100).startswith(b"HTTP/1.0 400")
     assert call("POST", base + "/todos", b"[" * 100000)[0] == 400
+
+
+def test_due_date(base):
+    code, todo = call("POST", base + "/todos", {"title": "a", "due": "2026-12-31"})
+    assert code == 201 and todo["due"] == "2026-12-31"
+
+
+@pytest.mark.parametrize("due", ["tomorrow", "2026-13-01", "2026-02-30", "20261231", 5, None, ""])
+def test_bad_due(base, due):
+    assert call("POST", base + "/todos", {"title": "a", "due": due})[0] == 400
+
+
+def test_overdue_filter(base, monkeypatch):
+    from datetime import date
+
+    monkeypatch.setattr(server, "today", lambda: date(2026, 6, 15))
+    ids = {}
+    for name, due in [("past", "2026-06-14"), ("today", "2026-06-15"), ("none", None)]:
+        body = {"title": name} if due is None else {"title": name, "due": due}
+        ids[name] = call("POST", base + "/todos", body)[1]["id"]
+    done = call("POST", base + "/todos", {"title": "done", "due": "2026-01-01"})[1]["id"]
+    call("POST", base + f"/todos/{done}/done")
+    code, got = call("GET", base + "/todos?overdue=true")
+    assert code == 200 and [t["id"] for t in got] == [ids["past"]]
+    assert len(call("GET", base + "/todos")[1]) == 4
