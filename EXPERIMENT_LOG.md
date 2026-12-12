@@ -56,3 +56,11 @@ What was decided and when, in order. Times are UTC, Dec 12, 2026.
   assumed 80%. The 5 finished loops were given their per-part shapes again from their transcripts,
   with the same code (`split_cost`). Held out for v3: Haiku on #15 and #16, then Sonnet on #2, #3,
   #5 and #6 once PR #4 is merged.
+- **10:50** v3 on Haiku, #15 and #16: inside the range both times. Actual over expected 1.57 and
+  1.68, a few cents each. Before any Haiku loop the steps were borrowed from the Sonnet loops, and
+  Haiku's fix turns took more steps. In #16 the plugin asked at round 3: the loop had spent USD
+  0.045 against an expected 0.032.
+- **10:55** Two fixes that do not change the forecast (plugin commit e6afcb4). (1) The findings
+  parser now reads "Must fix 0, Should fix 1", which a Haiku reviewer wrote. Round 2 of #16 had
+  been unread. (2) Amounts under USD 0.10 show three decimals. Two more held-out Sonnet tasks for v3,
+  independent of PR #4: #19 (priority marks) and #20 (iCalendar export).
