@@ -113,3 +113,8 @@ task 15. Neither changes a forecast.
   here, 0.105 in the plugin's history). The per-round tables use `measure.py`.
 - **10:15:15** v3 Sonnet test set, the four issues that waited on PR #4 (merged): #2, #3, #5, #6, run in that order (#3 and #6 build on #2's due dates), each PR merged before the next run. Forecast unchanged (plugin e6afcb4 plus a message-only and an e2e commit).
 - **10:47:29** History rewritten (person: "push to main"): `results/state` dropped from every commit and the home path replaced with `~`, force-pushed. Task 2 (#2, PR #23, Sonnet, v3): forecast 0.098 / 0.28 / 1.44, actual 0.37 (1.34x), 2 rounds. Next: #3, #5, #6.
+- **Tasks 3, 5, 6 (Sonnet, v3):** #3 (PR #24) 1.83x with 3 rounds; #5 (PR #25) 0.90x with 1 round,
+  the first v3 task to come in under its expected forecast; #6 (PR #26) 1.13x with 2 rounds.
+  v3 over all 8 tasks: 0.90x to 1.83x, 7 of 8 low; the 6 Sonnet tasks together 1.34x. On Sonnet
+  the ratio follows the rounds (3 rounds: 1.82, 1.83; 2: 1.09 to 1.34; 1: 0.90). The idea that
+  the forecast lags a growing app is not supported by these four: their sizes did not climb.

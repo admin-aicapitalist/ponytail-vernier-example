@@ -1,0 +1,79 @@
+{
+  "task": "task-2",
+  "session_id": "014574c8-7f62-4227-a631-b8bf59570fa1",
+  "model_version": "v3",
+  "run_model": "claude-sonnet-5-5",
+  "forecast": {
+    "usd": {
+      "low": 0.09778,
+      "expected": 0.276214,
+      "high": 1.4437246
+    },
+    "rounds": {
+      "low": 1,
+      "expected": 2,
+      "high": 3.2,
+      "source": "9 finished loops on this machine"
+    },
+    "per": {
+      "write": {
+        "low": 0.04887,
+        "expected": 0.090866,
+        "high": 0.347411
+      },
+      "review": {
+        "low": 0.02834,
+        "expected": 0.061331,
+        "high": 0.239803
+      },
+      "fix": {
+        "low": 0.02057,
+        "expected": 0.031343,
+        "high": 0.102795
+      }
+    },
+    "sources": {
+      "write": "7 finished loop(s) on this machine",
+      "review": "7 finished loop(s) on this machine",
+      "fix": "7 finished loop(s) on this machine"
+    },
+    "ts": 1797070521.0,
+    "usd_per_pct": 1.72,
+    "message": "review loop (ponytail-task-to-pr) on claude-sonnet-5-5: whole loop about 0.2% of your five-hour window (0.1% to 0.8%), USD 0.28 list price (0.098 to 1.44): write, then 2 rounds expected (1 to 3.2; 9 finished loops on this machine) of a review agent (about USD 0.061) and a fix turn (about USD 0.031)."
+  },
+  "round_messages": [
+    "review loop round 2: spent USD 0.27 so far (0.2% of the window) of a forecast USD 0.28 list price (0.098 to 1.44); about USD 0.14 more expected (1 round(s) at about USD 0.14). Findings last round: 1."
+  ],
+  "actual": {
+    "usd": 0.3688262,
+    "rounds": 2,
+    "write_usd": 0.1292699,
+    "rounds_detail": [
+      {
+        "round": 1,
+        "findings": 1,
+        "review_usd": 0.1039504,
+        "fix_usd": 0.055617,
+        "usd": 0.1595674,
+        "check": null
+      },
+      {
+        "round": 2,
+        "findings": 0,
+        "review_usd": 0.065635,
+        "fix_usd": 0.0143539,
+        "usd": 0.0799889,
+        "check": {
+          "spent": 0.273543,
+          "left": 0.1442731,
+          "over": false,
+          "stalled": false
+        }
+      }
+    ]
+  },
+  "claude_code_total_usd": 0.36882619999999994,
+  "duration_min": 2.3,
+  "max_request_tokens": 39155,
+  "asked": []
+}

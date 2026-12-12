@@ -84,20 +84,32 @@ changed, are in [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md).
 | [#16](../../issues/16) repeating todos | Haiku 5.5 | 0.011 / **0.032** / 0.16 | **0.053** | 1.68 | 2 (1 to 3) | 3 | 0.053 |
 | [#19](../../issues/19) priority marks | Sonnet 5.5 | 0.087 / **0.27** / 1.47 | **0.29** | 1.09 | 2 (1 to 3.4) | 2 | 0.29 |
 | [#20](../../issues/20) iCalendar export | Sonnet 5.5 | 0.086 / **0.26** / 1.43 | **0.48** | 1.82 | 2 (1 to 3.3) | 3 | 0.48 |
+| [#2](../../issues/2) due dates, overdue filter | Sonnet 5.5 | 0.098 / **0.28** / 1.44 | **0.37** | 1.34 | 2 (1 to 3.2) | 2 | 0.37 |
+| [#3](../../issues/3) SQLite storage | Sonnet 5.5 | 0.099 / **0.28** / 1.41 | **0.51** | 1.83 | 2 (1 to 3.1) | 3 | 0.51 |
+| [#5](../../issues/5) edit a title | Sonnet 5.5 | 0.10 / **0.28** / 1.37 | **0.25** | 0.90 | 2 (1 to 3) | 1 | 0.25 |
+| [#6](../../issues/6) /stats | Sonnet 5.5 | 0.099 / **0.28** / 1.37 | **0.31** | 1.13 | 2 (1 to 3) | 2 | 0.31 |
 
 How to read it:
-- **Within 2x, and low.** Each task cost more than expected: 1.09x and 1.82x on Sonnet, 1.57x and
-  1.68x on Haiku. The 2x bar was chosen after seeing the results.
-- **Haiku borrowed from Sonnet.** No Haiku loop had finished before these, so the Haiku forecasts
-  used the Sonnet loops' part sizes, and Haiku's fix turns took more steps. That part of the gap
-  should close as Haiku loops finish; whether the Sonnet gap closes too is still to test.
+- **Within 2x, mostly low.** All 8 tasks cost between 0.90x and 1.83x the expected. 7 of 8 cost
+  more than expected. The 6 Sonnet tasks together: USD 2.21 actual against 1.65 expected (1.34x).
+  The 2x bar was chosen after seeing the first results.
+- **On Sonnet, most of the spread is the number of rounds.** Every task forecast 2 rounds. The
+  two that needed 3 came in at 1.82x and 1.83x, the one that needed 1 at 0.90x, and the three
+  that needed 2 at 1.09x to 1.34x. How many rounds a reviewer will ask for is the hard part to
+  know in advance.
+- **Haiku borrowed from Sonnet.** No Haiku loop had finished before #15 and #16, so their forecasts
+  used the Sonnet loops' sizes at Haiku's prices. Haiku took more of everything: about twice the
+  steps in the write turn (11 to 12, Sonnet 6 to 9), and 2 to 3 times the output per review step.
+  Its own loops are now in the history, so the next Haiku forecast uses them; that is not yet
+  measured.
 - **The range.** Every actual was inside its range, but the ranges are wide (high is 14x to 17x
   low), so that is weak evidence; the ratios say more.
-- **The sample.** These are 4 tasks, not independent: each loop adds to the history the next
-  forecast learns from. Before these, 5 Sonnet loops on this machine were in the history.
-- **The test set changed after a look.** The tasks planned for v3 were #15 and #16, then four that
-  waited on an unmerged PR. After the Haiku results, two independent issues were written instead
-  (#19, #20). All issues were written by the agent running the test.
+- **The sample.** These are 8 tasks, not independent: each loop adds to the history the next
+  forecast learns from. Before them, 5 Sonnet loops on this machine were in the history.
+- **The test set changed after a look.** #2, #3, #5 and #6 were the planned Sonnet tasks. They
+  waited on an unmerged PR, so after the Haiku results two independent issues (#19, #20) were
+  written and run first; the four planned ones ran once the PR was merged. All issues were written
+  by the agent running the test.
 
 Per round, for every task (forecast and actual for each review agent and fix turn, and what the
 check said at each round): [results/summary.md](results/summary.md). The PRs Ponytail opened are
@@ -130,7 +142,7 @@ this repo's pull requests, with every review round and every reply on them.
 
 ## What this does not show
 
-- This is an example, not a validation: 4 small tasks in one repo on one machine.
+- This is an example, not a validation: 8 small tasks in one repo on one machine.
 - The tasks are small, so each loop cost cents. A larger task has a larger write turn and more
   context per fix turn. The forecast scales with what it learns, but no large task was run here.
 - Two of the three asks did not happen here. The window ask needs the plan's usage, and
