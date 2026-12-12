@@ -29,7 +29,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/todos":
             try:
                 n = int(self.headers.get("Content-Length") or 0)
-                if n < 0:
+                if not 0 <= n <= 1_000_000:
                     raise ValueError
                 title = json.loads(self.rfile.read(n))["title"]
             except (ValueError, KeyError, TypeError, RecursionError):
