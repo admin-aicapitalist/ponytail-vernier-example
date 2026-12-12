@@ -1,0 +1,93 @@
+{
+  "task": "task-1",
+  "session_id": "43affaa4-8966-4d5e-be97-19421037a793",
+  "forecast": {
+    "usd": {
+      "low": 1.6028129999999998,
+      "expected": 13.177105000000001,
+      "high": 48.037037
+    },
+    "rounds": {
+      "low": 1,
+      "expected": 5.5,
+      "high": 10,
+      "source": "flat prior 1 to 10 (fewer than 3 finished loops on this machine)"
+    },
+    "per": {
+      "write": {
+        "low": 1.174737,
+        "expected": 3.111115,
+        "high": 7.06405
+      },
+      "review": {
+        "low": 0.428076,
+        "expected": 1.006599,
+        "high": 2.156473
+      },
+      "fix": {
+        "low": 0.428076,
+        "expected": 1.006599,
+        "high": 2.156473
+      }
+    },
+    "ts": 1797063677.1,
+    "usd_per_pct": 1.72
+  },
+  "actual": {
+    "usd": 0.6846742,
+    "rounds": 4,
+    "write_usd": 0.1745841,
+    "rounds_detail": [
+      {
+        "round": 1,
+        "findings": 3,
+        "review_usd": 0.10928850000000001,
+        "fix_usd": 0.0564027,
+        "usd": 0.1656912,
+        "check": null
+      },
+      {
+        "round": 2,
+        "findings": 1,
+        "review_usd": 0.075957,
+        "fix_usd": 0.044389,
+        "usd": 0.120346,
+        "check": {
+          "spent": 0.32715580000000005,
+          "left": 2.26484775,
+          "over": false,
+          "stalled": false
+        }
+      },
+      {
+        "round": 3,
+        "findings": 1,
+        "review_usd": 0.0836671,
+        "fix_usd": 0.0406118,
+        "usd": 0.1242789,
+        "check": {
+          "spent": 0.46062130000000007,
+          "left": 1.7615482500000001,
+          "over": false,
+          "stalled": false
+        }
+      },
+      {
+        "round": 4,
+        "findings": 0,
+        "review_usd": 0.061280100000000004,
+        "fix_usd": 0.0384939,
+        "usd": 0.099774,
+        "check": {
+          "spent": 0.5849001999999999,
+          "left": 1.25824875,
+          "over": false,
+          "stalled": false
+        }
+      }
+    ]
+  },
+  "claude_code_total_usd": 0.6846741999999999,
+  "duration_min": 0.1,
+  "asked": []
+}
