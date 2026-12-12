@@ -33,8 +33,15 @@ def test_monthly_from_shortened_day_stays_on_that_day():
 
 
 @pytest.mark.parametrize(
-    "rule", ["", "fortnightly", "Daily", "every 0 days", "every -1 days", "every 2 weeks", "every 2 day"]
+    "rule",
+    ["", "fortnightly", "Daily", "every 0 days", "every 007 days", "every -1 days", "every 2 weeks", "every 2 day",
+     "every 99999999999 days"],
 )
 def test_bad_rule_raises(rule):
     with pytest.raises(ValueError):
         next_due(date(2026, 3, 5), rule)
+
+
+def test_date_past_calendar_end_raises():
+    with pytest.raises(ValueError):
+        next_due(date(9999, 12, 31), "daily")
