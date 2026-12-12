@@ -28,3 +28,10 @@ What was decided and when, in order. Times are UTC, Dec 12, 2026.
 - **09:45** Plugin commit (logging only, the forecast unchanged): the forecast and round messages are
   written to the log, so the README can show the exact text a person would see (`claude -p` prints
   no hook message).
+- **09:55** PR #4 waits for the person to merge it (the merge guard asks the person by number).
+  Issues #2, #3, #5 and #6 build on it, so they wait too. The held-out tasks for v2 are now four
+  parts of the todo app that build on `main` as it is: #7 (Markdown export), #8 (due dates in
+  words), #9 (sort by what to do next), #10 (a CLI on a JSON file). They were chosen before any v2
+  run, and they run one after another in the same state, so v2 learns from each finished loop as
+  it would on a real machine. The rounds stop using the flat prior once 3 loops have finished
+  (task 1 plus two of these).
