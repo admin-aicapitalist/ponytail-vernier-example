@@ -6,7 +6,7 @@ main agent fixes what it found, and this repeats until a reviewer finds nothing 
 It runs unattended, so you see the cost only afterwards.
 
 The [Vernier plugin for Claude Code](https://github.com/admin-aicapitalist/claude-code-vernier)
-tells you the cost of the whole loop before it starts, and checks it again at every round. In this
+forecasts the cost of the whole loop before it starts, and again at every round. In this
 repo, Ponytail built a small todo app from the issues, and every forecast is compared with what
 the loop really cost.
 
@@ -15,7 +15,7 @@ the loop really cost.
 Before Ponytail writes any code:
 
 ```
-Vernier spend check: review loop (ponytail-task-to-pr) on claude-sonnet-5-5: the whole loop should
+Vernier forecast: review loop (ponytail-task-to-pr) on claude-sonnet-5-5: the whole loop should
 cost about 0.2% of your five-hour window, about USD 0.26 at list price. It writes the code, then runs
 about 2 review rounds (as your last 8 review loops on this machine needed); each round is a review
 agent (about USD 0.062) and a fix (about USD 0.031).
@@ -25,12 +25,13 @@ At each later round, it says what is spent and what is left. When the loop has g
 forecast, it asks before the next round starts:
 
 ```
-Vernier spend check: review loop round 3: USD 0.36 spent so far (0.2% of the window), against a
+Vernier forecast: review loop round 3: USD 0.36 spent so far (0.2% of the window), against a
 forecast of about USD 0.26 for the whole loop. About USD 0.12 more expected (1 more round(s) at
 about USD 0.12 each). Findings by round: 1, 1. The loop is over its forecast.
 ```
 
-These are the messages from task #20 below, in the wording of plugin 0.10.1.
+These are the messages from task #20 below. Plugin 0.10.1 ran them and started each with
+"Vernier spend check"; from 0.13.0 they start with "Vernier forecast", the rest is the same.
 
 ## Use it
 
